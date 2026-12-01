@@ -1,170 +1,235 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Defending IoT Network | Command Center v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{--bg:#03060f;--panel:rgba(8,16,34,.62);--line:rgba(0,240,255,.2);--cyan:#00f0ff;--green:#39ff88;--red:#ff3860;--amber:#ffb703;--text:#cfe6ff;--muted:#6f86a8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:default}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:2}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7))}
+.cursor{position:fixed;left:-16px;top:-16px;width:32px;height:32px;border:1px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:1500;box-shadow:0 0 14px rgba(0,240,255,.5);mix-blend-mode:screen}
 
-{% block title %}Command Dashboard{% endblock %}
-{% block eyebrow %}NEURAL DEFENCE / SECURITY OPERATIONS{% endblock %}
-{% block page_title %}Command Overview{% endblock %}
-{% block page_description %}Real-time visibility into registered devices, network telemetry and gateway protection.{% endblock %}
+/* loader */
+#loader{position:fixed;inset:0;z-index:1000;background:#02040a;display:flex;align-items:center;justify-content:center;clip-path:circle(150% at 50% 50%)}
+.boot{width:min(540px,90vw);font-family:'Share Tech Mono',monospace;color:var(--green);font-size:14px}
+.boot-title{color:var(--cyan);letter-spacing:3px;margin-bottom:16px}
+#bootText div{margin:6px 0}
+.bar{height:3px;background:#0d1a2e;margin-top:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px var(--cyan)}
+.pct{font-family:Orbitron;font-size:56px;color:#fff;margin-top:18px;text-align:right}
 
-{% block page_actions %}
-<span class="dashboard-updated" id="dashboardUpdated">Connecting to gateway...</span>
-<button class="btn btn-secondary" id="refreshDashboard" type="button">Refresh data</button>
-{% endblock %}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;transition:.4s}
+nav.scrolled{background:rgba(3,6,15,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 6vw}
+.logo{font-family:Orbitron;font-weight:900;letter-spacing:2px;font-size:20px;color:#fff}.logo span{color:var(--cyan)}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;letter-spacing:1px;position:relative;transition:color .3s}
+nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);transition:width .3s}
+nav a:hover{color:#fff}nav a:hover::after{width:100%}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:'Share Tech Mono';font-size:12px;color:var(--green)}
+.switch input{display:none}
+.slider{width:42px;height:22px;border-radius:22px;background:#13203a;border:1px solid var(--line);position:relative;transition:.3s}
+.slider::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.3s}
+.switch input:checked+.slider{background:rgba(57,255,136,.15);border-color:var(--green)}
+.switch input:checked+.slider::after{left:23px;background:var(--green);box-shadow:0 0 10px var(--green)}
 
-{% block content %}
-<section class="security-overview nd-reveal" aria-label="Security overview">
-    <article class="metric-card nd-reveal">
-        <span class="metric-label">DETECTED THREATS</span>
-        <strong class="metric-value" id="metricThreats">{{ data.detected_threats }}</strong>
-        <span class="metric-foot">Recorded alert events</span>
-    </article>
-    <article class="metric-card metric-card-critical nd-reveal">
-        <span class="metric-label">CRITICAL THREATS</span>
-        <strong class="metric-value" id="metricCritical">{{ data.critical_threats }}</strong>
-        <span class="metric-foot">Critical-severity alerts</span>
-    </article>
-    <article class="metric-card nd-reveal">
-        <span class="metric-label">ACTIVE ISOLATIONS</span>
-        <strong class="metric-value" id="metricIsolations">{{ data.isolations }}</strong>
-        <span class="metric-foot">Devices currently isolated</span>
-    </article>
-    <article class="metric-card nd-reveal">
-        <span class="metric-label">REGISTERED DEVICES</span>
-        <strong class="metric-value" id="metricDevices">—</strong>
-        <span class="metric-foot" id="metricDeviceFoot">Loading device registry</span>
-    </article>
-</section>
+/* hero */
+#hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 6vw}
+.hero-in{max-width:660px}
+.tag{font-family:'Share Tech Mono';color:var(--cyan);letter-spacing:2px;margin-bottom:18px}
+h1{font-family:Orbitron;font-weight:900;line-height:1.05;font-size:clamp(2.2rem,6vw,5.2rem)}
+.glitch{display:inline-block;position:relative;color:#fff}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%}
+.glitch::before{color:var(--red);animation:g1 2.4s infinite steps(2);text-shadow:-2px 0 var(--red)}
+.glitch::after{color:var(--cyan);animation:g2 3s infinite steps(2);text-shadow:2px 0 var(--cyan)}
+@keyframes g1{0%,100%{clip-path:inset(0 0 90% 0);transform:translate(0)}20%{clip-path:inset(30% 0 40% 0);transform:translate(-4px,0)}40%{clip-path:inset(70% 0 5% 0);transform:translate(4px,0)}60%{clip-path:inset(10% 0 80% 0);transform:translate(0)}}
+@keyframes g2{0%,100%{clip-path:inset(50% 0 30% 0)}30%{clip-path:inset(10% 0 70% 0);transform:translate(4px,0)}60%{clip-path:inset(80% 0 5% 0);transform:translate(-4px,0)}}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,240,255,.35))}
+.lead{margin:24px 0 32px;font-size:20px;color:var(--muted);max-width:520px;line-height:1.5}
+.btn{display:inline-block;padding:14px 26px;border:1px solid var(--cyan);background:rgba(0,240,255,.1);color:var(--cyan);text-decoration:none;font-family:Orbitron;font-size:13px;letter-spacing:2px;margin:0 14px 12px 0;transition:.3s;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn:hover{background:var(--cyan);color:#001018;box-shadow:0 0 30px rgba(0,240,255,.5)}
+.btn.red{border-color:var(--red);color:var(--red);background:rgba(255,56,96,.1)}
+.btn.red:hover{background:var(--red);color:#fff}
+.hero-stats{display:flex;gap:36px;margin-top:40px;flex-wrap:wrap}
+.hs b{display:block;font-family:Orbitron;font-size:30px;color:#fff}
+.hs span{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px}
+.hs.bad b{color:var(--red)}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono';color:var(--muted);font-size:12px;letter-spacing:3px;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
 
-<section class="dashboard-main-grid nd-reveal">
-    <article class="dashboard-panel topology-panel nd-panel nd-reveal">
-        <header class="panel-heading">
-            <div>
-                <span class="panel-kicker">NETWORK VISUALIZATION</span>
-                <h2>Live network topology</h2>
-                <p>Gateway and registered endpoints</p>
-            </div>
-            <span class="panel-state" id="topologyState">INITIALIZING</span>
-        </header>
-        <div class="topology-stage" id="topologyStage">
-            <canvas id="networkTopology" aria-label="Three-dimensional network topology"></canvas>
-            <div class="topology-loading" id="topologyFallback">
-                <span class="topology-loading-mark">◎</span>
-                <strong>Preparing network view</strong>
-                <span>Loading registered device information...</span>
-            </div>
-        </div>
-        <footer class="topology-legend">
-            <span><i class="legend-dot legend-gateway"></i> Gateway</span>
-            <span><i class="legend-dot legend-active"></i> Active</span>
-            <span><i class="legend-dot legend-recovering"></i> Recovering</span>
-            <span><i class="legend-dot legend-isolated"></i> Isolated</span>
-        </footer>
-    </article>
+/* sections */
+.section{padding:130px 6vw;position:relative}
+.sec-head{margin-bottom:46px}
+.sec-head span{font-family:'Share Tech Mono';color:var(--cyan);font-size:13px;letter-spacing:2px}
+.sec-head h2{font-family:Orbitron;font-size:clamp(1.8rem,4vw,3rem);color:#fff;margin-top:8px}
+.hint{color:var(--muted);margin-top:8px}
+.reveal{opacity:0}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;backdrop-filter:blur(10px);position:relative}
+.panel::before{content:"";position:absolute;top:0;left:0;width:28%;height:2px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.panel-title{font-family:'Share Tech Mono';color:var(--cyan);font-size:13px;letter-spacing:2px;display:flex;justify-content:space-between;margin-bottom:16px}
+.live{color:var(--red);animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
 
-    <article class="dashboard-panel protection-panel nd-panel nd-reveal">
-        <header class="panel-heading">
-            <div>
-                <span class="panel-kicker">GATEWAY DEFENCE</span>
-                <h2>Protection status</h2>
-                <p>Current enforcement configuration</p>
-            </div>
-        </header>
-        <div class="protection-status" id="protectionStatus">
-            <span class="protection-indicator"></span>
-            <strong id="protectionStatusText">{{ data.security_status }}</strong>
-        </div>
-        <p class="protection-detail" id="protectionStatusDetail">{{ data.security_status_detail }}</p>
-        <div class="protection-divider"></div>
-        <div class="protection-row">
-            <span>Automatic isolation</span>
-            <strong id="automaticIsolationStatus">
-                {{ "Enabled" if data.automatic_isolation_enabled else "Disabled" }}
-            </strong>
-        </div>
-        <div class="protection-row">
-            <span>Enforcement verification</span>
-            <strong class="status-unverified">Not verified</strong>
-        </div>
-        <p class="protection-note">Automatic isolation is not controlled from this dashboard.</p>
-    </article>
-</section>
+/* pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{background:var(--panel);border:1px solid var(--line);padding:28px 24px;position:relative;overflow:hidden;transition:.4s;backdrop-filter:blur(10px)}
+.step .idx{font-family:Orbitron;color:var(--muted);font-size:13px}
+.step h3{font-family:Orbitron;color:#fff;font-size:22px;margin:12px 0 10px}
+.step p{color:var(--muted);line-height:1.5}
+.step::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .6s}
+.step.active{border-color:var(--amber);box-shadow:0 0 30px rgba(255,183,3,.25)}
+.step.active h3{color:var(--amber)}.step.active::after{width:100%;background:var(--amber)}
+.step.done{border-color:var(--green)}.step.done h3{color:var(--green)}.step.done::after{width:100%;background:var(--green)}
 
-<section class="dashboard-lower-grid nd-reveal">
-    <article class="dashboard-panel device-panel nd-panel nd-reveal">
-        <header class="panel-heading">
-            <div>
-                <span class="panel-kicker">DEVICE REGISTRY</span>
-                <h2>Registered endpoints</h2>
-                <p id="deviceSummary">Waiting for registry data</p>
-            </div>
-            <a class="panel-link" href="{{ url_for('devices') }}">View all devices →</a>
-        </header>
-        <div class="device-list" id="dashboardDeviceList">
-            <p class="empty-state">Loading registered devices...</p>
-        </div>
-    </article>
+/* simulator */
+.sim-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+#term{height:360px;overflow-y:auto;font-family:'Share Tech Mono';font-size:13px;line-height:1.7;scrollbar-width:thin}
+#term div{animation:slide .4s ease}
+#term .ok{color:var(--green)}#term .bad{color:var(--red)}#term .warn{color:var(--amber)}#term .dim{color:var(--muted)}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.chip{padding:8px 14px;border:1px solid var(--line);font-family:'Share Tech Mono';font-size:12px;color:var(--muted);cursor:pointer;transition:.3s}
+.chip.on{border-color:var(--red);color:var(--red);background:rgba(255,56,96,.1);box-shadow:0 0 16px rgba(255,56,96,.25)}
+.health{margin:6px 0 24px}
+.health .lbl{display:flex;justify-content:space-between;font-family:'Share Tech Mono';font-size:12px;color:var(--muted);margin-bottom:8px}
+.hbar{height:8px;background:#0d1a2e;border:1px solid var(--line)}
+.hbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s,background .5s}
+.hbar.warn i{background:linear-gradient(90deg,var(--red),var(--amber))}
 
-    <article class="dashboard-panel telemetry-panel nd-panel nd-reveal">
-        <header class="panel-heading">
-            <div>
-                <span class="panel-kicker">NETWORK TELEMETRY</span>
-                <h2>Observed activity</h2>
-                <p>Values reported by the monitoring service</p>
-            </div>
-        </header>
-        <div class="telemetry-stats">
-            <div>
-                <span class="telemetry-value" id="telemetryMessages">—</span>
-                <span class="telemetry-label">MESSAGES RECEIVED</span>
-            </div>
-            <div>
-                <span class="telemetry-value" id="telemetryBytes">—</span>
-                <span class="telemetry-label">DATA RECEIVED</span>
-            </div>
-        </div>
-        <div class="telemetry-state" id="telemetryState">
-            Waiting for monitoring data...
-        </div>
-        <div class="telemetry-last-seen">
-            <span>Last telemetry received</span>
-            <strong id="telemetryLastSeen">No telemetry recorded</strong>
-        </div>
-    </article>
-</section>
+/* monitor */
+.monitor-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.feed{height:380px;overflow:hidden;display:flex;flex-direction:column;font-family:'Share Tech Mono';font-size:13px}
+.row{display:grid;grid-template-columns:80px 60px 1fr;gap:10px;padding:8px 6px;border-bottom:1px dashed rgba(0,240,255,.08);animation:slide .5s ease}
+.row .ts{color:var(--muted)}.row .sev{font-weight:bold}
+.row.high .sev{color:var(--red)}.row.high{background:rgba(255,56,96,.07)}
+.row.med .sev{color:var(--amber)}.row.low .sev{color:var(--cyan)}.row.info .sev{color:var(--green)}
+#chart{width:100%;height:380px;display:block}
 
-<section class="dashboard-panel intelligence-panel nd-panel nd-reveal">
-    <header class="panel-heading">
-        <div>
-            <span class="panel-kicker">THREAT INTELLIGENCE</span>
-            <h2>Detection engine status</h2>
-            <p>Actual assessment and baseline counts</p>
-        </div>
-        <a class="panel-link" href="{{ url_for('threats') }}">Threat intelligence →</a>
-    </header>
-    <div class="intelligence-stats">
-        <div><strong id="intelligenceAssessments">—</strong><span>ASSESSMENTS</span></div>
-        <div><strong id="intelligenceAnomalies">—</strong><span>ANOMALIES</span></div>
-        <div><strong id="intelligenceBaselines">—</strong><span>TRAINED BASELINES</span></div>
-        <div><strong id="intelligenceDevices">—</strong><span>ASSESSED DEVICES</span></div>
+/* devices */
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.dev{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);padding:20px;cursor:pointer;backdrop-filter:blur(10px);transition:transform .2s ease-out,border-color .4s,box-shadow .4s}
+.dev .id{font-family:Orbitron;color:#fff;font-size:17px}
+.dev .type{color:var(--muted);font-size:14px;margin-top:4px}
+.dev .st{margin-top:16px;font-family:'Share Tech Mono';font-size:12px;letter-spacing:1px;color:var(--green)}
+.dev.iso{border-left-color:var(--amber)}.dev.iso .st{color:var(--amber)}
+.dev.bad{border-left-color:var(--red);box-shadow:0 0 25px rgba(255,56,96,.3)}.dev.bad .st{color:var(--red)}
+
+footer{position:relative;z-index:2;text-align:center;padding:40px;color:var(--muted);font-family:'Share Tech Mono';font-size:13px;border-top:1px solid var(--line);background:rgba(3,6,15,.8)}
+.toast{position:fixed;right:24px;bottom:24px;z-index:200;background:rgba(10,18,36,.95);border:1px solid var(--red);color:#fff;padding:14px 20px;font-family:'Share Tech Mono';box-shadow:0 0 30px rgba(255,56,96,.3)}
+.toast.ok{border-color:var(--green);box-shadow:0 0 30px rgba(57,255,136,.25)}
+
+@media(max-width:900px){.pipeline{grid-template-columns:1fr 1fr}.sim-grid,.monitor-grid{grid-template-columns:1fr}nav ul{display:none}.cursor{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="boot">
+    <div class="boot-title">SDIOT // BOOT SEQUENCE</div>
+    <div id="bootText"></div>
+    <div class="bar"><i></i></div>
+    <div class="pct">0%</div>
+  </div>
+</div>
+
+<canvas id="bg"></canvas>
+<div class="vignette"></div>
+<div class="scan"></div>
+<div class="cursor"></div>
+
+<nav id="nav">
+  <div class="logo">SD<span>-</span>IOT</div>
+  <ul>
+    <li><a href="#hero">Core</a></li>
+    <li><a href="#arch">Defense</a></li>
+    <li><a href="#sim">Simulator</a></li>
+    <li><a href="#monitor">Monitor</a></li>
+    <li><a href="#devices">Devices</a></li>
+  </ul>
+  <label class="switch">
+    <input type="checkbox" id="autoToggle" checked><span class="slider"></span><em style="font-style:normal">AUTO-DEFENSE</em>
+  </label>
+</nav>
+
+<main>
+  <section id="hero">
+    <div class="hero-in">
+      <p class="tag">// SELF-DEFENDING IOT NETWORK · v2.0</p>
+      <h1 class="glitch" data-text="SELF DEFENDING">SELF DEFENDING</h1>
+      <h1 class="grad">IOT NETWORK</h1>
+      <p class="lead">A gateway security platform providing device monitoring, telemetry analysis, anomaly detection and controlled network protection.</p>
+      <div>
+        <a href="#sim" class="btn">LAUNCH ATTACK DEMO</a>
+        <a href="#monitor" class="btn" style="border-color:var(--green);color:var(--green)">LIVE MONITOR</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><b>48</b><span>NODES</span></div>
+        <div class="hs"><b id="cBlocked">1,284</b><span>BLOCKED</span></div>
+        <div class="hs bad"><b id="cBad">0</b><span>COMPROMISED</span></div>
+        <div class="hs"><b>38ms</b><span>RESPONSE</span></div>
+      </div>
     </div>
-    <p class="intelligence-note" id="intelligenceNote">Retrieving detection engine information...</p>
-</section>
+    <div class="scroll-hint">SCROLL ↓</div>
+  </section>
 
-{% if latest_alert %}
-<section class="dashboard-panel latest-alert-panel nd-panel nd-reveal">
-    <header class="panel-heading">
-        <div>
-            <span class="panel-kicker">RECENT DATABASE ALERT</span>
-            <h2>Latest recorded alert</h2>
+  <section id="arch" class="section">
+    <div class="sec-head reveal"><span>01 // SELF-DEFENSE LOOP</span><h2 class="scr">Autonomous Response Pipeline</h2></div>
+    <div class="pipeline">
+      <div class="step reveal tilt"><div class="idx">STEP 01</div><h3>DETECT</h3><p>Edge sensors flag anomalous packets and device behavior in real time.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 02</div><h3>ANALYZE</h3><p>ML scoring classifies the attack and estimates blast radius.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 03</div><h3>ISOLATE</h3><p>Authorized protection operations can isolate a device after gateway enforcement is confirmed.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 04</div><h3>RECOVER</h3><p>Recovery is performed through the protected recovery workflow after verification.</p></div>
+    </div>
+  </section>
+
+  <section id="sim" class="section">
+    <div class="sec-head reveal"><span>02 // ATTACK SIMULATOR</span><h2 class="scr">Hit the Network. Watch It React.</h2>
+      <p class="hint">Try it with Auto-Defense ON, then switch it OFF in the nav and launch again to see the malware spread.</p></div>
+    <div class="sim-grid">
+      <div class="panel reveal">
+        <div class="panel-title">DEFENSE TERMINAL <span class="live">● LIVE</span></div>
+        <div id="term"></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-title">THREAT CONTROL</div>
+        <div class="chips" id="chips"></div>
+        <div class="health">
+          <div class="lbl"><span>MESH HEALTH</span><span id="hpct">100%</span></div>
+          <div class="hbar" id="hbar"><i></i></div>
         </div>
-        <a class="panel-link" href="{{ url_for('alerts') }}">All alerts →</a>
-    </header>
-    <p>{{ latest_alert[2] }}</p>
-    <p>Severity: <strong>{{ latest_alert[3] }}</strong></p>
-    <p>Recorded action: {{ latest_alert[4] }}</p>
-</section>
-{% endif %}
-{% endblock %}
+        <button class="btn red" id="launch">▶ LAUNCH ATTACK</button>
+        <button class="btn" id="restore">↺ RESTORE ALL</button>
+      </div>
+    </div>
+  </section>
 
-{% block scripts %}
-<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
-{% endblock %}
+  <section id="monitor" class="section">
+    <div class="sec-head reveal"><span>03 // LIVE OPERATIONS</span><h2 class="scr">Threat Monitor</h2></div>
+    <div class="monitor-grid">
+      <div class="panel reveal"><div class="panel-title">EVENT STREAM <span class="live">● LIVE</span></div><div id="feed" class="feed"></div></div>
+      <div class="panel reveal"><div class="panel-title">NETWORK TRAFFIC (pkt/s)</div><canvas id="chart"></canvas></div>
+    </div>
+  </section>
+
+  <section id="devices" class="section">
+    <div class="sec-head reveal"><span>04 // ASSET REGISTRY</span><h2 class="scr">Connected Devices</h2>
+      <p class="hint">Select a device to inspect its live registry information.</p></div>
+    <div class="dev-grid" id="devGrid"></div>
+  </section>
+</main>
+<footer>SELF-DEFENDING IOT NETWORK · LIVE GATEWAY COMMAND CENTER</footer>
+
+<script src="{{ url_for("static", filename="js/command-center-live.js") }}" defer></script>
+
+</body>
+</html>
