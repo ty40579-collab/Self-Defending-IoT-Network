@@ -1,17 +1,20 @@
 {% extends "base.html" %}
-
+{% block title %}Network Monitoring{% endblock %}
+{% block eyebrow %}LIVE TELEMETRY / OBSERVABILITY{% endblock %}
+{% block page_title %}Network Monitoring{% endblock %}
+{% block page_description %}Telemetry actually received and persisted by the monitoring service.{% endblock %}
 {% block content %}
-
-<h1>Network Monitoring</h1>
-
-<div class="card">
-
-    <h2>Network Status</h2>
-
-    <p>Monitoring Active</p>
-
-    <p>Traffic Inspection Running</p>
-
+<div class="ops-layout" data-ops-page="monitoring">
+<section class="ops-grid">
+<div class="ops-card ops-stat"><span>MESSAGES RECEIVED</span><strong id="opMonMessages">—</strong><small>Persisted MQTT telemetry</small></div>
+<div class="ops-card ops-stat"><span>MONITORED DEVICES</span><strong id="opMonDevices">—</strong><small>Devices with recorded telemetry</small></div>
+<div class="ops-card ops-stat"><span>LAST TELEMETRY</span><strong class="ops-date" id="opMonLast">—</strong><small>Latest recorded message</small></div>
+</section>
+<section class="ops-card">
+<div class="ops-heading"><div><span class="ops-kicker">DEVICE TELEMETRY</span><h2>Observed endpoints</h2><p>Message counts and payload sizes from the monitoring database.</p></div><span class="ops-chip">READ ONLY</span></div>
+<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>Device</th><th>Status</th><th>Messages</th><th>Data</th><th>Last seen</th></tr></thead><tbody id="opMonitoringRows"><tr><td colspan="5">Loading monitoring records...</td></tr></tbody></table></div>
+</section>
+<p class="ops-note">A registered device is not necessarily transmitting. Zero messages means no telemetry has been recorded by this service.</p>
 </div>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

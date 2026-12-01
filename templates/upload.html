@@ -1,26 +1,14 @@
 {% extends "base.html" %}
-
+{% block title %}Dataset Analysis{% endblock %}
+{% block eyebrow %}OFFLINE ANALYSIS / CSV WORKFLOW{% endblock %}
+{% block page_title %}Dataset Analysis{% endblock %}
+{% block page_description %}Upload a compatible CSV for offline classification using the legacy model.{% endblock %}
 {% block content %}
-
-<h1>Traffic Analysis Upload</h1>
-
-<div class="card">
-
-<form action="/upload" method="POST"
-      enctype="multipart/form-data">
-
-    <input type="file"
-           name="file"
-           required>
-
-    <br><br>
-
-    <button type="submit">
-        Analyze Traffic
-    </button>
-
+<section class="ops-card ops-upload"><span class="ops-kicker">LEGACY CSV CLASSIFIER</span><h2>Analyse a dataset</h2>
+<p class="ops-muted">This workflow analyses an uploaded CSV file. It does not inspect live MQTT traffic or isolate a real network device.</p>
+<form class="ops-form" action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
+<label for="trafficFile">Select CSV dataset</label><input id="trafficFile" type="file" name="file" accept=".csv,text/csv" required>
+<button class="btn btn-secondary" type="submit">Analyse CSV dataset</button>
 </form>
-
-</div>
-
+<p class="ops-note">The legacy classifier requires its expected feature columns. A simulated response label in the result is not a real firewall action.</p></section>
 {% endblock %}

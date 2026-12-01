@@ -1,19 +1,17 @@
 {% extends "base.html" %}
-
+{% block title %}Configuration{% endblock %}
+{% block eyebrow %}SYSTEM / CONFIGURATION OVERVIEW{% endblock %}
+{% block page_title %}System Configuration{% endblock %}
+{% block page_description %}Read-only architecture and protection configuration overview.{% endblock %}
 {% block content %}
-
-<h1>Settings</h1>
-
-<div class="card">
-
-    <h2>System Configuration</h2>
-
-    <p>Model: Random Forest</p>
-
-    <p>Database: SQLite</p>
-
-    <p>Status: Active</p>
-
+<div class="ops-layout" data-ops-page="settings">
+<section class="ops-card"><span class="ops-kicker">GATEWAY STATUS</span><h2 id="opSettingsProtection">Retrieving protection configuration...</h2>
+<div class="ops-grid"><div class="ops-stat"><span>AUTOMATIC ISOLATION</span><strong id="opSettingsAuto">—</strong></div><div class="ops-stat"><span>ACTIVE ISOLATIONS</span><strong id="opSettingsIsolations">—</strong></div></div></section>
+<section class="ops-card"><span class="ops-kicker">APPLICATION COMPONENTS</span><h2>System architecture</h2>
+<div class="ops-table-wrap"><table class="ops-table"><tbody>
+<tr><th>Web framework</th><td>Flask</td></tr><tr><th>Persistent storage</th><td>SQLite</td></tr><tr><th>Telemetry transport</th><td>MQTT / Paho</td></tr><tr><th>Device anomaly engine</th><td>Isolation Forest + median/MAD</td></tr><tr><th>Network enforcement</th><td>Opt-in nftables backend</td></tr><tr><th>CSV classification</th><td>Separate legacy Random Forest workflow</td></tr><tr><th>Dashboard rendering</th><td>Three.js, JavaScript and CSS</td></tr>
+</tbody></table></div>
+<p class="ops-note">This interface does not modify server environment variables, API credentials, firewall configuration or automatic-isolation settings.</p></section>
 </div>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

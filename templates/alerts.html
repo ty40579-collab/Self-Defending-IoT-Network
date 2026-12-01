@@ -1,31 +1,12 @@
 {% extends "base.html" %}
-
+{% block title %}Alert History{% endblock %}
+{% block eyebrow %}AUDIT / LEGACY ALERT RECORDS{% endblock %}
+{% block page_title %}Alert History{% endblock %}
+{% block page_description %}Previously recorded alert rows from the legacy alert store.{% endblock %}
 {% block content %}
-
-<h1>Alert History</h1>
-
-<table class="alert-table">
-
-<tr>
-<th>ID</th>
-<th>Timestamp</th>
-<th>Attack</th>
-<th>Severity</th>
-<th>Action</th>
-</tr>
-
-{% for alert in alerts %}
-
-<tr>
-<td>{{ alert[0] }}</td>
-<td>{{ alert[1] }}</td>
-<td>{{ alert[2] }}</td>
-<td>{{ alert[3] }}</td>
-<td>{{ alert[4] }}</td>
-</tr>
-
-{% endfor %}
-
-</table>
-
+<section class="ops-card"><div class="ops-heading"><div><span class="ops-kicker">DATABASE RECORDS</span><h2>Alert history</h2></div><span class="ops-chip">READ ONLY</span></div>
+<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>ID</th><th>Timestamp</th><th>Alert</th><th>Severity</th><th>Recorded action</th></tr></thead><tbody>
+{% for alert in alerts %}<tr><td>{{ alert[0] }}</td><td>{{ alert[1] }}</td><td>{{ alert[2] }}</td><td>{{ alert[3] }}</td><td>{{ alert[4] }}</td></tr>{% else %}<tr><td colspan="5">No alert records are currently stored.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<p class="ops-note">This legacy alert table is distinct from the device intelligence assessment history.</p>
 {% endblock %}

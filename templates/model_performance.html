@@ -1,31 +1,20 @@
 {% extends "base.html" %}
-
+{% block title %}Model Intelligence{% endblock %}
+{% block eyebrow %}MACHINE INTELLIGENCE / MODEL STATUS{% endblock %}
+{% block page_title %}Model Intelligence{% endblock %}
+{% block page_description %}Actual assessment counts and the scope of the device anomaly detector.{% endblock %}
 {% block content %}
-
-<h1>Model Performance</h1>
-
-<div class="dashboard">
-
-<div class="card">
-<h3>Accuracy</h3>
-<p>{{ metrics.accuracy }}%</p>
+<div class="ops-layout" data-ops-page="model">
+<section class="ops-card"><span class="ops-kicker">DEVICE ANOMALY ENGINE</span><h2>Isolation Forest + MAD</h2>
+<div class="ops-grid">
+<div class="ops-stat"><span>ASSESSMENTS</span><strong id="opModelAssessments">—</strong></div>
+<div class="ops-stat"><span>ANOMALIES</span><strong id="opModelAnomalies">—</strong></div>
+<div class="ops-stat"><span>BASELINES</span><strong id="opModelBaselines">—</strong></div>
+<div class="ops-stat"><span>ASSESSED DEVICES</span><strong id="opModelDevices">—</strong></div>
+</div></section>
+<section class="ops-card"><span class="ops-kicker">EVALUATION LIMITATIONS</span><h2>What these values mean</h2>
+<ul class="ops-list"><li>Assessments and anomalies are stored engine counts, not accuracy percentages.</li><li>At least 20 usable historical samples are required to train a device baseline.</li><li>Historical samples must represent known-normal behaviour; the software cannot prove that independently.</li><li>Missing required inference features cause assessment to be skipped, not automatically classified as an attack.</li><li>The detector score is not a calibrated probability or an independently measured real-world accuracy.</li></ul>
+<p class="ops-note">The legacy uploaded-CSV Random Forest workflow is separate and has its own feature schema. No hardcoded 100% performance claims are displayed here.</p></section>
 </div>
-
-<div class="card">
-<h3>Precision</h3>
-<p>{{ metrics.precision }}%</p>
-</div>
-
-<div class="card">
-<h3>Recall</h3>
-<p>{{ metrics.recall }}%</p>
-</div>
-
-<div class="card">
-<h3>F1 Score</h3>
-<p>{{ metrics.f1_score }}%</p>
-</div>
-
-</div>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

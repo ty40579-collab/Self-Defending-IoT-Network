@@ -3,41 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="theme-color" content="#070b14">
+    <meta name="description" content="Neural Defence — Self-Defending IoT Network Security Command Centre">
+    <title>{% block title %}Neural Defence{% endblock %} | IoT Command</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
 </head>
 
 <body>
+<div class="app-shell">
 
-<div class="sidebar">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-emblem"><span>ND</span></span>
+            <span class="brand-copy">
+                <strong>NEURAL DEFENCE</strong>
+                <small>IoT SECURITY COMMAND</small>
+            </span>
+        </a>
 
-    <div class="logo">
-        🛡 IoT Defender
-    </div>
+        <div class="sidebar-section-label">COMMAND CENTRE</div>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a href="{{ url_for('home') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                <span class="nav-icon">◈</span><span>Overview</span><span class="nav-indicator"></span>
+            </a>
+            <a href="{{ url_for('monitoring') }}" class="nav-link {% if request.path == '/monitoring' %}active{% endif %}">
+                <span class="nav-icon">⌁</span><span>Network Monitoring</span>
+            </a>
+            <a href="{{ url_for('traffic') }}" class="nav-link {% if request.path == '/traffic' %}active{% endif %}">
+                <span class="nav-icon">⌇</span><span>Traffic Analysis</span>
+            </a>
+            <a href="{{ url_for('threats') }}" class="nav-link {% if request.path == '/threats' %}active{% endif %}">
+                <span class="nav-icon">⛨</span><span>Threat Detection</span>
+            </a>
+            <a href="{{ url_for('devices') }}" class="nav-link {% if request.path == '/devices' %}active{% endif %}">
+                <span class="nav-icon">▦</span><span>Device Management</span>
+            </a>
+            <a href="{{ url_for('response') }}" class="nav-link {% if request.path == '/response' %}active{% endif %}">
+                <span class="nav-icon">⟡</span><span>Response Centre</span>
+            </a>
+        </nav>
 
-    <a href="/">Overview</a>
-    <a href="/monitoring">Network Monitoring</a>
-    <a href="/traffic">Traffic Analysis</a>
-    <a href="/threats">Threat Detection</a>
-    <a href="/devices">Device Management</a>
-    <a href="/response">Automated Response</a>
-    <a href="/alerts">Alert History</a>
-    <a href="/performance">Model Performance</a>
-    <a href="/settings">Settings</a>
-    <a href="/upload">CSV Upload</a>
-    <a href="/about">Project Overview</a>
+        <div class="sidebar-section-label">INTELLIGENCE</div>
+        <nav class="sidebar-nav" aria-label="Intelligence navigation">
+            <a href="{{ url_for('alerts') }}" class="nav-link {% if request.path == '/alerts' %}active{% endif %}">
+                <span class="nav-icon">◉</span><span>Alert History</span>
+            </a>
+            <a href="{{ url_for('performance') }}" class="nav-link {% if request.path == '/performance' %}active{% endif %}">
+                <span class="nav-icon">⌗</span><span>Model Intelligence</span>
+            </a>
+            <a href="{{ url_for('upload_page') }}" class="nav-link {% if request.path == '/upload' %}active{% endif %}">
+                <span class="nav-icon">⇧</span><span>Dataset Analysis</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-section-label">SYSTEM</div>
+        <nav class="sidebar-nav" aria-label="System navigation">
+            <a href="{{ url_for('settings_page') }}" class="nav-link {% if request.path == '/settings' %}active{% endif %}">
+                <span class="nav-icon">⚙</span><span>Configuration</span>
+            </a>
+            <a href="{{ url_for('about') }}" class="nav-link {% if request.path == '/about' %}active{% endif %}">
+                <span class="nav-icon">ⓘ</span><span>Project Details</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-system-card">
+                <span class="system-orb"></span>
+                <div>
+                    <strong>GATEWAY NODE</strong>
+                    <small>Local control interface</small>
+                </div>
+            </div>
+            <div class="sidebar-version">NEURAL DEFENCE <span>•</span> LOCAL INSTANCE</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-button" id="mobileMenuButton"
+                        type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb">
+                    <span>NEURAL DEFENCE</span><span class="breadcrumb-separator">/</span>
+                    <strong>{% block breadcrumb %}COMMAND OVERVIEW{% endblock %}</strong>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span>GATEWAY INTERFACE</span>
+                </div>
+                <div class="topbar-divider"></div>
+                <div class="system-clock" id="systemClock">--:--:--</div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <section class="page-heading">
+                <div>
+                    <div class="page-eyebrow">{% block eyebrow %}SECURITY OPERATIONS{% endblock %}</div>
+                    <h1>{% block page_title %}Command Overview{% endblock %}</h1>
+                    <p>{% block page_description %}Monitor, understand and defend your IoT network.{% endblock %}</p>
+                </div>
+                <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+            </section>
+
+            <section class="page-content">
+                {% block content %}{% endblock %}
+            </section>
+
+            <footer class="app-footer">
+                <span>NEURAL DEFENCE <span class="footer-separator">/</span> SELF-DEFENDING IoT NETWORK</span>
+                <span>LOCAL GATEWAY CONSOLE</span>
+            </footer>
+        </div>
+    </main>
 </div>
 
-<div class="main-content">
+<div class="mobile-backdrop" id="mobileBackdrop"></div>
 
-    {% block content %}
-    {% endblock %}
-
-</div>
-
+<script src="{{ url_for('static', filename='js/neural-shell.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>
-
-<a href="/about">Project Overview</a>

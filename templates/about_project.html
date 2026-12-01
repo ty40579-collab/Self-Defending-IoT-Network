@@ -1,33 +1,19 @@
 {% extends "base.html" %}
-
+{% block title %}Project Details{% endblock %}
+{% block eyebrow %}PROJECT / TECHNICAL OVERVIEW{% endblock %}
+{% block page_title %}Self-Defending IoT Network{% endblock %}
+{% block page_description %}A device-aware IoT monitoring and opt-in network protection platform.{% endblock %}
 {% block content %}
-
-<h1>Project Overview</h1>
-
-<div class="card">
-
-<p>
-Self Defending IoT Network is a machine-learning based
-cybersecurity framework designed to detect malicious
-IoT traffic and simulate automated responses.
-</p>
-
-<p>
-Dataset Used: CICIoT2023
-</p>
-
-<p>
-Algorithm: Random Forest
-</p>
-
-<p>
-Database: SQLite
-</p>
-
-<p>
-Backend: Flask
-</p>
-
+<div class="ops-layout">
+<section class="ops-card"><span class="ops-kicker">PROJECT PURPOSE</span><h2>Monitor, assess and protect IoT endpoints</h2>
+<p class="ops-muted">Registered IoT devices publish telemetry to a central service. The application persists telemetry, builds device-specific behaviour baselines, records anomaly assessments and provides an opt-in nftables protection backend.</p></section>
+<section class="ops-grid">
+<div class="ops-card"><span class="ops-kicker">PHASE 1</span><h2>Core foundation</h2><p>SQLite registry, lifecycle states, configuration, health checks and audit events.</p></div>
+<div class="ops-card"><span class="ops-kicker">PHASE 2</span><h2>MQTT monitoring</h2><p>Validated MQTT telemetry, persistence, per-device message counts and monitoring APIs.</p></div>
+<div class="ops-card"><span class="ops-kicker">PHASE 3</span><h2>Device intelligence</h2><p>Explicit device baselines, Isolation Forest, median/MAD checks and assessment history.</p></div>
+<div class="ops-card"><span class="ops-kicker">PHASE 4</span><h2>Network protection</h2><p>Authenticated protection APIs and opt-in nftables operations with confirmation checks.</p></div>
+</section>
+<section class="ops-card"><span class="ops-kicker">IMPORTANT LIMITATIONS</span><h2>Security and deployment boundaries</h2>
+<ul class="ops-list"><li>Detection results require evaluation against representative benign and attack traffic.</li><li>A zero-anomaly count is not proof that the network is secure.</li><li>Unit tests do not prove production packet blocking.</li><li>Gateway routing, forwarding, permissions and firewall rules require environment-specific validation.</li><li>CSV analysis is separate from live telemetry and real network enforcement.</li></ul></section>
 </div>
-
 {% endblock %}

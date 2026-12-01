@@ -467,3 +467,20 @@ git diff --check
 
 The MQTT tests start a local broker and therefore require local socket access.
 Firewall unit tests use mocks and do not require root or change the host firewall.
+
+
+## Frontend command centre
+
+The web interface uses a dark responsive command-centre design with a Three.js
+network topology and read-only dashboard integrations. Operations pages retrieve
+device, monitoring, dashboard and intelligence data through GET APIs.
+
+The interface distinguishes live MQTT telemetry from historical training
+dataset statistics, legacy CSV alerts from device anomaly assessments, and
+application lifecycle states from confirmed firewall isolation. The CSV upload
+workflow remains offline analysis only. Model-intelligence pages do not present
+hardcoded performance percentages as measured accuracy.
+
+The dashboard and operations pages do not expose device isolation, release,
+baseline-training or configuration-write controls. Existing authenticated
+backend protection routes remain separate from the read-only interface.

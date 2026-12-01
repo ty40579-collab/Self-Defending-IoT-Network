@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-
+{% block title %}Response Centre{% endblock %}
+{% block eyebrow %}GATEWAY DEFENCE / PROTECTION STATUS{% endblock %}
+{% block page_title %}Response Centre{% endblock %}
+{% block page_description %}Read-only view of protection configuration and recorded isolation state.{% endblock %}
 {% block content %}
-
-<h1>Automated Response</h1>
-
-<div class="card">
-
-    <h2>Response Engine</h2>
-
-    <p>SIMULATION MODE</p>
-
-    <p>Device Isolation Available</p>
-
+<div class="ops-layout" data-ops-page="response">
+<section class="ops-card ops-banner"><span class="ops-kicker">PROTECTION CONFIGURATION</span><h2 id="opResponseStatus">Retrieving gateway status...</h2><p id="opResponseDetail">Reading the dashboard protection summary.</p></section>
+<section class="ops-grid">
+<div class="ops-card ops-stat"><span>AUTOMATIC ISOLATION</span><strong id="opResponseAuto">—</strong><small>Environment configuration</small></div>
+<div class="ops-card ops-stat"><span>ACTIVE ISOLATIONS</span><strong id="opResponseIsolations">—</strong><small>Protection manager records</small></div>
+</section>
+<section class="ops-card"><span class="ops-kicker">SAFETY BOUNDARIES</span><h2>How network protection works</h2>
+<ul class="ops-list"><li>Protection is disabled unless explicitly enabled in the server environment.</li><li>Manual protection operations require an authenticated bearer token.</li><li>A device is recorded as isolated only after the firewall backend confirms success.</li><li>Dashboard viewing does not execute isolation, release or recovery operations.</li><li>Installed nftables software alone does not prove that live packet blocking is working.</li></ul>
+<p class="ops-note">This page intentionally contains no isolation or release controls.</p></section>
 </div>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

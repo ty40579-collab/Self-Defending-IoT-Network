@@ -1,17 +1,14 @@
 {% extends "base.html" %}
-
+{% block title %}Device Registry{% endblock %}
+{% block eyebrow %}ASSET INVENTORY / ENDPOINTS{% endblock %}
+{% block page_title %}Device Management{% endblock %}
+{% block page_description %}Registered IoT endpoints and their recorded lifecycle states.{% endblock %}
 {% block content %}
-
-<h1>Device Management</h1>
-
-<div class="card">
-
-    <h2>IoT Devices</h2>
-
-    <p>Connected Devices: Demo Mode</p>
-
-    <p>No Hardware Connected</p>
-
+<div class="ops-layout" data-ops-page="devices">
+<section class="ops-grid"><div class="ops-card ops-stat"><span>REGISTERED ENDPOINTS</span><strong id="opDeviceCount">—</strong><small>Records in the device registry</small></div></section>
+<section class="ops-card"><div class="ops-heading"><div><span class="ops-kicker">DEVICE INVENTORY</span><h2>Registered devices</h2></div><span class="ops-chip">READ ONLY</span></div>
+<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>Name</th><th>Device ID</th><th>IP address</th><th>Type</th><th>Status</th><th>Trust</th><th>Protocol</th></tr></thead><tbody id="opDeviceRows"><tr><td colspan="7">Loading device registry...</td></tr></tbody></table></div></section>
+<p class="ops-note">Lifecycle status is an application record. Only confirmed firewall operations establish an isolation record; a device marked active is not proof of network reachability.</p>
 </div>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

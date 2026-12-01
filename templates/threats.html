@@ -1,36 +1,23 @@
 {% extends "base.html" %}
-
+{% block title %}Threat Intelligence{% endblock %}
+{% block eyebrow %}DETECTION / THREAT INTELLIGENCE{% endblock %}
+{% block page_title %}Threat Detection Centre{% endblock %}
+{% block page_description %}Recorded device anomaly assessments and legacy CSV alert records.{% endblock %}
 {% block content %}
-
-<h1>Threat Detection Center</h1>
-
-{% if alert %}
-
-<div class="dashboard">
-
-    <div class="card">
-        <h3>Attack Type</h3>
-        <p>{{ alert[2] }}</p>
-    </div>
-
-    <div class="card critical">
-        <h3>Severity</h3>
-        <p>{{ alert[3] }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Response</h3>
-        <p>{{ alert[4] }}</p>
-    </div>
-
+<div class="ops-layout" data-ops-page="threats">
+<section class="ops-card"><span class="ops-kicker">DEVICE INTELLIGENCE</span><h2>Detection engine summary</h2>
+<div class="ops-grid">
+<div class="ops-stat"><span>ASSESSMENTS</span><strong id="opThreatAssessments">—</strong></div>
+<div class="ops-stat"><span>ANOMALIES</span><strong id="opThreatAnomalies">—</strong></div>
+<div class="ops-stat"><span>TRAINED BASELINES</span><strong id="opThreatBaselines">—</strong></div>
+<div class="ops-stat"><span>ASSESSED DEVICES</span><strong id="opThreatDevices">—</strong></div>
 </div>
-
-{% else %}
-
-<div class="card">
-    <h3>No Threats Detected</h3>
+<p class="ops-note">The device detector uses Isolation Forest and robust median/MAD checks. It is an anomaly detector, not a calibrated attack probability or a verified attack-family classifier.</p></section>
+<section class="ops-card"><span class="ops-kicker">ANOMALY SEVERITY</span><h2>Recorded severity counts</h2>
+<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>Severity</th><th>Recorded anomalies</th></tr></thead><tbody id="opThreatSeverity"><tr><td colspan="2">Loading intelligence summary...</td></tr></tbody></table></div></section>
+<section class="ops-card"><span class="ops-kicker">LEGACY CSV ALERT STORE</span><h2>Latest recorded alert</h2>
+{% if alert %}<div class="ops-grid"><div class="ops-stat"><span>ALERT TYPE</span><strong class="ops-small-value">{{ alert[2] }}</strong></div><div class="ops-stat"><span>SEVERITY</span><strong>{{ alert[3] }}</strong></div><div class="ops-stat"><span>RECORDED ACTION</span><strong class="ops-small-value">{{ alert[4] }}</strong></div></div>{% else %}<p class="ops-muted">No legacy CSV alert records are currently stored.</p>{% endif %}
+<p class="ops-note">Legacy CSV alerts and device telemetry anomaly assessments are separate detection paths.</p></section>
 </div>
-
-{% endif %}
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

@@ -1,26 +1,15 @@
 {% extends "base.html" %}
-
+{% block title %}CSV Analysis Result{% endblock %}
+{% block eyebrow %}OFFLINE DATASET / ANALYSIS RESULT{% endblock %}
+{% block page_title %}CSV Analysis Result{% endblock %}
+{% block page_description %}Classification summary for the uploaded dataset.{% endblock %}
 {% block content %}
-
-<h1>Traffic Analysis Result</h1>
-
-<div class="dashboard">
-
-    <div class="card">
-        <h3>Total Records</h3>
-        <p>{{ result.total_records }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Safe Records</h3>
-        <p>{{ result.safe_records }}</p>
-    </div>
-
-    <div class="card critical">
-        <h3>Threat Records</h3>
-        <p>{{ result.attack_records }}</p>
-    </div>
-
+<div class="ops-layout">
+<section class="ops-grid">
+<div class="ops-card ops-stat"><span>TOTAL RECORDS</span><strong>{{ result.total_records }}</strong></div>
+<div class="ops-card ops-stat"><span>SAFE RECORDS</span><strong>{{ result.safe_records }}</strong></div>
+<div class="ops-card ops-stat"><span>THREAT RECORDS</span><strong>{{ result.attack_records }}</strong></div>
+</section>
+<section class="ops-card ops-warning"><h2>Offline analysis only</h2><p>This result describes classification of the uploaded CSV. Any response label such as “SIMULATION: Device isolated” is a simulation only. No real device was disconnected or blocked by this upload.</p><a class="panel-link" href="{{ url_for('upload_page') }}">Analyse another dataset →</a></section>
 </div>
-
 {% endblock %}

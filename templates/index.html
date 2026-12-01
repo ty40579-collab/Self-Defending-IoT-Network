@@ -1,135 +1,170 @@
 {% extends "base.html" %}
 
-{% block title %}
-Dashboard
+{% block title %}Command Dashboard{% endblock %}
+{% block eyebrow %}NEURAL DEFENCE / SECURITY OPERATIONS{% endblock %}
+{% block page_title %}Command Overview{% endblock %}
+{% block page_description %}Real-time visibility into registered devices, network telemetry and gateway protection.{% endblock %}
+
+{% block page_actions %}
+<span class="dashboard-updated" id="dashboardUpdated">Connecting to gateway...</span>
+<button class="btn btn-secondary" id="refreshDashboard" type="button">Refresh data</button>
 {% endblock %}
 
 {% block content %}
+<section class="security-overview nd-reveal" aria-label="Security overview">
+    <article class="metric-card nd-reveal">
+        <span class="metric-label">DETECTED THREATS</span>
+        <strong class="metric-value" id="metricThreats">{{ data.detected_threats }}</strong>
+        <span class="metric-foot">Recorded alert events</span>
+    </article>
+    <article class="metric-card metric-card-critical nd-reveal">
+        <span class="metric-label">CRITICAL THREATS</span>
+        <strong class="metric-value" id="metricCritical">{{ data.critical_threats }}</strong>
+        <span class="metric-foot">Critical-severity alerts</span>
+    </article>
+    <article class="metric-card nd-reveal">
+        <span class="metric-label">ACTIVE ISOLATIONS</span>
+        <strong class="metric-value" id="metricIsolations">{{ data.isolations }}</strong>
+        <span class="metric-foot">Devices currently isolated</span>
+    </article>
+    <article class="metric-card nd-reveal">
+        <span class="metric-label">REGISTERED DEVICES</span>
+        <strong class="metric-value" id="metricDevices">—</strong>
+        <span class="metric-foot" id="metricDeviceFoot">Loading device registry</span>
+    </article>
+</section>
 
-<h1>Cybersecurity Dashboard</h1>
+<section class="dashboard-main-grid nd-reveal">
+    <article class="dashboard-panel topology-panel nd-panel nd-reveal">
+        <header class="panel-heading">
+            <div>
+                <span class="panel-kicker">NETWORK VISUALIZATION</span>
+                <h2>Live network topology</h2>
+                <p>Gateway and registered endpoints</p>
+            </div>
+            <span class="panel-state" id="topologyState">INITIALIZING</span>
+        </header>
+        <div class="topology-stage" id="topologyStage">
+            <canvas id="networkTopology" aria-label="Three-dimensional network topology"></canvas>
+            <div class="topology-loading" id="topologyFallback">
+                <span class="topology-loading-mark">◎</span>
+                <strong>Preparing network view</strong>
+                <span>Loading registered device information...</span>
+            </div>
+        </div>
+        <footer class="topology-legend">
+            <span><i class="legend-dot legend-gateway"></i> Gateway</span>
+            <span><i class="legend-dot legend-active"></i> Active</span>
+            <span><i class="legend-dot legend-recovering"></i> Recovering</span>
+            <span><i class="legend-dot legend-isolated"></i> Isolated</span>
+        </footer>
+    </article>
 
-<div class="dashboard">
+    <article class="dashboard-panel protection-panel nd-panel nd-reveal">
+        <header class="panel-heading">
+            <div>
+                <span class="panel-kicker">GATEWAY DEFENCE</span>
+                <h2>Protection status</h2>
+                <p>Current enforcement configuration</p>
+            </div>
+        </header>
+        <div class="protection-status" id="protectionStatus">
+            <span class="protection-indicator"></span>
+            <strong id="protectionStatusText">{{ data.security_status }}</strong>
+        </div>
+        <p class="protection-detail" id="protectionStatusDetail">{{ data.security_status_detail }}</p>
+        <div class="protection-divider"></div>
+        <div class="protection-row">
+            <span>Automatic isolation</span>
+            <strong id="automaticIsolationStatus">
+                {{ "Enabled" if data.automatic_isolation_enabled else "Disabled" }}
+            </strong>
+        </div>
+        <div class="protection-row">
+            <span>Enforcement verification</span>
+            <strong class="status-unverified">Not verified</strong>
+        </div>
+        <p class="protection-note">Automatic isolation is not controlled from this dashboard.</p>
+    </article>
+</section>
 
-    <div class="card">
-        <h3>Total Traffic</h3>
-        <p>{{ data.total_traffic }}</p>
+<section class="dashboard-lower-grid nd-reveal">
+    <article class="dashboard-panel device-panel nd-panel nd-reveal">
+        <header class="panel-heading">
+            <div>
+                <span class="panel-kicker">DEVICE REGISTRY</span>
+                <h2>Registered endpoints</h2>
+                <p id="deviceSummary">Waiting for registry data</p>
+            </div>
+            <a class="panel-link" href="{{ url_for('devices') }}">View all devices →</a>
+        </header>
+        <div class="device-list" id="dashboardDeviceList">
+            <p class="empty-state">Loading registered devices...</p>
+        </div>
+    </article>
+
+    <article class="dashboard-panel telemetry-panel nd-panel nd-reveal">
+        <header class="panel-heading">
+            <div>
+                <span class="panel-kicker">NETWORK TELEMETRY</span>
+                <h2>Observed activity</h2>
+                <p>Values reported by the monitoring service</p>
+            </div>
+        </header>
+        <div class="telemetry-stats">
+            <div>
+                <span class="telemetry-value" id="telemetryMessages">—</span>
+                <span class="telemetry-label">MESSAGES RECEIVED</span>
+            </div>
+            <div>
+                <span class="telemetry-value" id="telemetryBytes">—</span>
+                <span class="telemetry-label">DATA RECEIVED</span>
+            </div>
+        </div>
+        <div class="telemetry-state" id="telemetryState">
+            Waiting for monitoring data...
+        </div>
+        <div class="telemetry-last-seen">
+            <span>Last telemetry received</span>
+            <strong id="telemetryLastSeen">No telemetry recorded</strong>
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-panel intelligence-panel nd-panel nd-reveal">
+    <header class="panel-heading">
+        <div>
+            <span class="panel-kicker">THREAT INTELLIGENCE</span>
+            <h2>Detection engine status</h2>
+            <p>Actual assessment and baseline counts</p>
+        </div>
+        <a class="panel-link" href="{{ url_for('threats') }}">Threat intelligence →</a>
+    </header>
+    <div class="intelligence-stats">
+        <div><strong id="intelligenceAssessments">—</strong><span>ASSESSMENTS</span></div>
+        <div><strong id="intelligenceAnomalies">—</strong><span>ANOMALIES</span></div>
+        <div><strong id="intelligenceBaselines">—</strong><span>TRAINED BASELINES</span></div>
+        <div><strong id="intelligenceDevices">—</strong><span>ASSESSED DEVICES</span></div>
     </div>
-
-    <div class="card">
-        <h3>Normal Traffic</h3>
-        <p>{{ data.normal_traffic }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Detected Threats</h3>
-        <p>{{ data.detected_threats }}</p>
-    </div>
-
-    <div class="card critical">
-        <h3>Critical Threats</h3>
-        <p>{{ data.critical_threats }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Active Isolations</h3>
-        <p>{{ data.isolations }}</p>
-    </div>
-
-    <div class="card">
-        <h3>Security Status</h3>
-        <p>
-            {{ data.security_status }}
-        </p>
-        <small>{{ data.security_status_detail }}</small>
-        <p>
-            <strong>Automatic isolation:</strong>
-            {{ "Enabled" if data.automatic_isolation_enabled else "Disabled" }}
-        </p>
-    </div>
-
-</div>
-
-<div class="card">
-
-    <h2>Traffic Distribution</h2>
-
-    <canvas id="trafficChart"></canvas>
-
-</div>
+    <p class="intelligence-note" id="intelligenceNote">Retrieving detection engine information...</p>
+</section>
 
 {% if latest_alert %}
-
-<div class="card">
-
-    <h2>Latest Threat</h2>
-
+<section class="dashboard-panel latest-alert-panel nd-panel nd-reveal">
+    <header class="panel-heading">
+        <div>
+            <span class="panel-kicker">RECENT DATABASE ALERT</span>
+            <h2>Latest recorded alert</h2>
+        </div>
+        <a class="panel-link" href="{{ url_for('alerts') }}">All alerts →</a>
+    </header>
     <p>{{ latest_alert[2] }}</p>
-
-    <p>
-        Severity:
-        <strong>{{ latest_alert[3] }}</strong>
-    </p>
-
-    <p>
-        Action:
-        {{ latest_alert[4] }}
-    </p>
-
-</div>
-
+    <p>Severity: <strong>{{ latest_alert[3] }}</strong></p>
+    <p>Recorded action: {{ latest_alert[4] }}</p>
+</section>
 {% endif %}
+{% endblock %}
 
-<div class="card">
-
-    <h2>System Summary</h2>
-
-    <p><strong>Model:</strong> Random Forest</p>
-
-    <p><strong>Dataset:</strong> CICIoT2023</p>
-
-    <p><strong>Detection Engine:</strong> Active</p>
-
-    <p><strong>Threat Assessment:</strong> Active</p>
-
-    <p><strong>Response Module:</strong> Active</p>
-
-    <p><strong>Database:</strong> Connected</p>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-
-fetch('/api/dashboard')
-.then(response => response.json())
-.then(data => {
-
-    new Chart(
-        document.getElementById("trafficChart"),
-        {
-            type: 'doughnut',
-            data: {
-                labels: [
-                    'Normal Traffic',
-                    'Attack Traffic'
-                ],
-                datasets: [{
-                    data: [
-                        data.normal_traffic,
-                        data.training_attack
-                    ],
-                    backgroundColor: [
-                        '#00d9ff',
-                        '#ff4d4d'
-                    ]
-                }]
-            }
-        }
-    );
-
-});
-
-</script>
-
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}
