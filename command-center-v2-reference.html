@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Defending IoT Network | Command Center v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{--bg:#03060f;--panel:rgba(8,16,34,.62);--line:rgba(0,240,255,.2);--cyan:#00f0ff;--green:#39ff88;--red:#ff3860;--amber:#ffb703;--text:#cfe6ff;--muted:#6f86a8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:default}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:2}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7))}
+.cursor{position:fixed;left:-16px;top:-16px;width:32px;height:32px;border:1px solid var(--cyan);border-radius:50%;pointer-events:none;z-index:1500;box-shadow:0 0 14px rgba(0,240,255,.5);mix-blend-mode:screen}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:1000;background:#02040a;display:flex;align-items:center;justify-content:center;clip-path:circle(150% at 50% 50%)}
+.boot{width:min(540px,90vw);font-family:'Share Tech Mono',monospace;color:var(--green);font-size:14px}
+.boot-title{color:var(--cyan);letter-spacing:3px;margin-bottom:16px}
+#bootText div{margin:6px 0}
+.bar{height:3px;background:#0d1a2e;margin-top:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px var(--cyan)}
+.pct{font-family:Orbitron;font-size:56px;color:#fff;margin-top:18px;text-align:right}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;transition:.4s}
+nav.scrolled{background:rgba(3,6,15,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 6vw}
+.logo{font-family:Orbitron;font-weight:900;letter-spacing:2px;font-size:20px;color:#fff}.logo span{color:var(--cyan)}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;letter-spacing:1px;position:relative;transition:color .3s}
+nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);transition:width .3s}
+nav a:hover{color:#fff}nav a:hover::after{width:100%}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:'Share Tech Mono';font-size:12px;color:var(--green)}
+.switch input{display:none}
+.slider{width:42px;height:22px;border-radius:22px;background:#13203a;border:1px solid var(--line);position:relative;transition:.3s}
+.slider::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.3s}
+.switch input:checked+.slider{background:rgba(57,255,136,.15);border-color:var(--green)}
+.switch input:checked+.slider::after{left:23px;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+/* hero */
+#hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 6vw}
+.hero-in{max-width:660px}
+.tag{font-family:'Share Tech Mono';color:var(--cyan);letter-spacing:2px;margin-bottom:18px}
+h1{font-family:Orbitron;font-weight:900;line-height:1.05;font-size:clamp(2.2rem,6vw,5.2rem)}
+.glitch{display:inline-block;position:relative;color:#fff}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%}
+.glitch::before{color:var(--red);animation:g1 2.4s infinite steps(2);text-shadow:-2px 0 var(--red)}
+.glitch::after{color:var(--cyan);animation:g2 3s infinite steps(2);text-shadow:2px 0 var(--cyan)}
+@keyframes g1{0%,100%{clip-path:inset(0 0 90% 0);transform:translate(0)}20%{clip-path:inset(30% 0 40% 0);transform:translate(-4px,0)}40%{clip-path:inset(70% 0 5% 0);transform:translate(4px,0)}60%{clip-path:inset(10% 0 80% 0);transform:translate(0)}}
+@keyframes g2{0%,100%{clip-path:inset(50% 0 30% 0)}30%{clip-path:inset(10% 0 70% 0);transform:translate(4px,0)}60%{clip-path:inset(80% 0 5% 0);transform:translate(-4px,0)}}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,240,255,.35))}
+.lead{margin:24px 0 32px;font-size:20px;color:var(--muted);max-width:520px;line-height:1.5}
+.btn{display:inline-block;padding:14px 26px;border:1px solid var(--cyan);background:rgba(0,240,255,.1);color:var(--cyan);text-decoration:none;font-family:Orbitron;font-size:13px;letter-spacing:2px;margin:0 14px 12px 0;transition:.3s;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn:hover{background:var(--cyan);color:#001018;box-shadow:0 0 30px rgba(0,240,255,.5)}
+.btn.red{border-color:var(--red);color:var(--red);background:rgba(255,56,96,.1)}
+.btn.red:hover{background:var(--red);color:#fff}
+.hero-stats{display:flex;gap:36px;margin-top:40px;flex-wrap:wrap}
+.hs b{display:block;font-family:Orbitron;font-size:30px;color:#fff}
+.hs span{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:2px}
+.hs.bad b{color:var(--red)}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono';color:var(--muted);font-size:12px;letter-spacing:3px;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+
+/* sections */
+.section{padding:130px 6vw;position:relative}
+.sec-head{margin-bottom:46px}
+.sec-head span{font-family:'Share Tech Mono';color:var(--cyan);font-size:13px;letter-spacing:2px}
+.sec-head h2{font-family:Orbitron;font-size:clamp(1.8rem,4vw,3rem);color:#fff;margin-top:8px}
+.hint{color:var(--muted);margin-top:8px}
+.reveal{opacity:0}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;backdrop-filter:blur(10px);position:relative}
+.panel::before{content:"";position:absolute;top:0;left:0;width:28%;height:2px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.panel-title{font-family:'Share Tech Mono';color:var(--cyan);font-size:13px;letter-spacing:2px;display:flex;justify-content:space-between;margin-bottom:16px}
+.live{color:var(--red);animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
+
+/* pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{background:var(--panel);border:1px solid var(--line);padding:28px 24px;position:relative;overflow:hidden;transition:.4s;backdrop-filter:blur(10px)}
+.step .idx{font-family:Orbitron;color:var(--muted);font-size:13px}
+.step h3{font-family:Orbitron;color:#fff;font-size:22px;margin:12px 0 10px}
+.step p{color:var(--muted);line-height:1.5}
+.step::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .6s}
+.step.active{border-color:var(--amber);box-shadow:0 0 30px rgba(255,183,3,.25)}
+.step.active h3{color:var(--amber)}.step.active::after{width:100%;background:var(--amber)}
+.step.done{border-color:var(--green)}.step.done h3{color:var(--green)}.step.done::after{width:100%;background:var(--green)}
+
+/* simulator */
+.sim-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+#term{height:360px;overflow-y:auto;font-family:'Share Tech Mono';font-size:13px;line-height:1.7;scrollbar-width:thin}
+#term div{animation:slide .4s ease}
+#term .ok{color:var(--green)}#term .bad{color:var(--red)}#term .warn{color:var(--amber)}#term .dim{color:var(--muted)}
+@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.chip{padding:8px 14px;border:1px solid var(--line);font-family:'Share Tech Mono';font-size:12px;color:var(--muted);cursor:pointer;transition:.3s}
+.chip.on{border-color:var(--red);color:var(--red);background:rgba(255,56,96,.1);box-shadow:0 0 16px rgba(255,56,96,.25)}
+.health{margin:6px 0 24px}
+.health .lbl{display:flex;justify-content:space-between;font-family:'Share Tech Mono';font-size:12px;color:var(--muted);margin-bottom:8px}
+.hbar{height:8px;background:#0d1a2e;border:1px solid var(--line)}
+.hbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s,background .5s}
+.hbar.warn i{background:linear-gradient(90deg,var(--red),var(--amber))}
+
+/* monitor */
+.monitor-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.feed{height:380px;overflow:hidden;display:flex;flex-direction:column;font-family:'Share Tech Mono';font-size:13px}
+.row{display:grid;grid-template-columns:80px 60px 1fr;gap:10px;padding:8px 6px;border-bottom:1px dashed rgba(0,240,255,.08);animation:slide .5s ease}
+.row .ts{color:var(--muted)}.row .sev{font-weight:bold}
+.row.high .sev{color:var(--red)}.row.high{background:rgba(255,56,96,.07)}
+.row.med .sev{color:var(--amber)}.row.low .sev{color:var(--cyan)}.row.info .sev{color:var(--green)}
+#chart{width:100%;height:380px;display:block}
+
+/* devices */
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.dev{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);padding:20px;cursor:pointer;backdrop-filter:blur(10px);transition:transform .2s ease-out,border-color .4s,box-shadow .4s}
+.dev .id{font-family:Orbitron;color:#fff;font-size:17px}
+.dev .type{color:var(--muted);font-size:14px;margin-top:4px}
+.dev .st{margin-top:16px;font-family:'Share Tech Mono';font-size:12px;letter-spacing:1px;color:var(--green)}
+.dev.iso{border-left-color:var(--amber)}.dev.iso .st{color:var(--amber)}
+.dev.bad{border-left-color:var(--red);box-shadow:0 0 25px rgba(255,56,96,.3)}.dev.bad .st{color:var(--red)}
+
+footer{position:relative;z-index:2;text-align:center;padding:40px;color:var(--muted);font-family:'Share Tech Mono';font-size:13px;border-top:1px solid var(--line);background:rgba(3,6,15,.8)}
+.toast{position:fixed;right:24px;bottom:24px;z-index:200;background:rgba(10,18,36,.95);border:1px solid var(--red);color:#fff;padding:14px 20px;font-family:'Share Tech Mono';box-shadow:0 0 30px rgba(255,56,96,.3)}
+.toast.ok{border-color:var(--green);box-shadow:0 0 30px rgba(57,255,136,.25)}
+
+@media(max-width:900px){.pipeline{grid-template-columns:1fr 1fr}.sim-grid,.monitor-grid{grid-template-columns:1fr}nav ul{display:none}.cursor{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="boot">
+    <div class="boot-title">SDIOT // BOOT SEQUENCE</div>
+    <div id="bootText"></div>
+    <div class="bar"><i></i></div>
+    <div class="pct">0%</div>
+  </div>
+</div>
+
+<canvas id="bg"></canvas>
+<div class="vignette"></div>
+<div class="scan"></div>
+<div class="cursor"></div>
+
+<nav id="nav">
+  <div class="logo">SD<span>-</span>IOT</div>
+  <ul>
+    <li><a href="#hero">Core</a></li>
+    <li><a href="#arch">Defense</a></li>
+    <li><a href="#sim">Simulator</a></li>
+    <li><a href="#monitor">Monitor</a></li>
+    <li><a href="#devices">Devices</a></li>
+  </ul>
+  <label class="switch">
+    <input type="checkbox" id="autoToggle" checked><span class="slider"></span><em style="font-style:normal">AUTO-DEFENSE</em>
+  </label>
+</nav>
+
+<main>
+  <section id="hero">
+    <div class="hero-in">
+      <p class="tag">// SELF-DEFENDING IOT NETWORK · v2.0</p>
+      <h1 class="glitch" data-text="SELF DEFENDING">SELF DEFENDING</h1>
+      <h1 class="grad">IOT NETWORK</h1>
+      <p class="lead">An autonomous mesh that detects, isolates and heals compromised devices in milliseconds, without waiting for a human.</p>
+      <div>
+        <a href="#sim" class="btn">LAUNCH ATTACK DEMO</a>
+        <a href="#monitor" class="btn" style="border-color:var(--green);color:var(--green)">LIVE MONITOR</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><b>48</b><span>NODES</span></div>
+        <div class="hs"><b id="cBlocked">1,284</b><span>BLOCKED</span></div>
+        <div class="hs bad"><b id="cBad">0</b><span>COMPROMISED</span></div>
+        <div class="hs"><b>38ms</b><span>RESPONSE</span></div>
+      </div>
+    </div>
+    <div class="scroll-hint">SCROLL ↓</div>
+  </section>
+
+  <section id="arch" class="section">
+    <div class="sec-head reveal"><span>01 // SELF-DEFENSE LOOP</span><h2 class="scr">Autonomous Response Pipeline</h2></div>
+    <div class="pipeline">
+      <div class="step reveal tilt"><div class="idx">STEP 01</div><h3>DETECT</h3><p>Edge sensors flag anomalous packets and device behavior in real time.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 02</div><h3>ANALYZE</h3><p>ML scoring classifies the attack and estimates blast radius.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 03</div><h3>ISOLATE</h3><p>The compromised device is quarantined at the gateway. No mesh spread.</p></div>
+      <div class="step reveal tilt"><div class="idx">STEP 04</div><h3>RECOVER</h3><p>Firmware is verified and the device is restored automatically.</p></div>
+    </div>
+  </section>
+
+  <section id="sim" class="section">
+    <div class="sec-head reveal"><span>02 // ATTACK SIMULATOR</span><h2 class="scr">Hit the Network. Watch It React.</h2>
+      <p class="hint">Try it with Auto-Defense ON, then switch it OFF in the nav and launch again to see the malware spread.</p></div>
+    <div class="sim-grid">
+      <div class="panel reveal">
+        <div class="panel-title">DEFENSE TERMINAL <span class="live">● LIVE</span></div>
+        <div id="term"></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-title">THREAT CONTROL</div>
+        <div class="chips" id="chips"></div>
+        <div class="health">
+          <div class="lbl"><span>MESH HEALTH</span><span id="hpct">100%</span></div>
+          <div class="hbar" id="hbar"><i></i></div>
+        </div>
+        <button class="btn red" id="launch">▶ LAUNCH ATTACK</button>
+        <button class="btn" id="restore">↺ RESTORE ALL</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="monitor" class="section">
+    <div class="sec-head reveal"><span>03 // LIVE OPERATIONS</span><h2 class="scr">Threat Monitor</h2></div>
+    <div class="monitor-grid">
+      <div class="panel reveal"><div class="panel-title">EVENT STREAM <span class="live">● LIVE</span></div><div id="feed" class="feed"></div></div>
+      <div class="panel reveal"><div class="panel-title">NETWORK TRAFFIC (pkt/s)</div><canvas id="chart"></canvas></div>
+    </div>
+  </section>
+
+  <section id="devices" class="section">
+    <div class="sec-head reveal"><span>04 // ASSET REGISTRY</span><h2 class="scr">Connected Devices</h2>
+      <p class="hint">Click a device to manually isolate or restore it.</p></div>
+    <div class="dev-grid" id="devGrid"></div>
+  </section>
+</main>
+<footer>SELF-DEFENDING IOT NETWORK © 2025 · Built with Three.js + GSAP</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const C={cyan:0x00f0ff,green:0x39ff88,red:0xff3860,amber:0xffb703};
+const $=s=>document.querySelector(s);
+
+/* ================= 3D SCENE ================= */
+const canvas=$('#bg');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+const intro={z:24}, scr={z:0}, spin={y:0};
+camera.position.set(0,0,10+intro.z);
+
+const world=new THREE.Group();
+scene.add(world);
+const mobile=innerWidth<900;
+world.position.x=mobile?0:3;
+
+// core
+const coreMat=new THREE.MeshBasicMaterial({color:C.cyan,wireframe:true,transparent:true,opacity:.75});
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),coreMat);
+const glowU={c:{value:new THREE.Color(C.cyan)}};
+const glow=new THREE.Mesh(
+  new THREE.SphereGeometry(1.7,48,48),
+  new THREE.ShaderMaterial({
+    uniforms:glowU,transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
+    vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 c;varying vec3 vN;void main(){float i=pow(max(.75-dot(vN,vec3(0.,0.,1.)),0.),3.);gl_FragColor=vec4(c,1.)*i*1.4;}'
+  })
+);
+const orbit=new THREE.Mesh(new THREE.TorusGeometry(2.3,.012,8,140),new THREE.MeshBasicMaterial({color:C.cyan,transparent:true,opacity:.5}));
+orbit.rotation.x=Math.PI/2.4;
+const orbit2=orbit.clone(); orbit2.rotation.x=-Math.PI/3; orbit2.scale.setScalar(1.15);
+world.add(core,glow,orbit,orbit2);
+
+// nodes on fibonacci sphere
+const N=48,R=3.6,nodes=[],state=Array(N).fill('ok');
+for(let i=0;i<N;i++){
+  const phi=Math.acos(1-2*(i+.5)/N),theta=Math.PI*(1+Math.sqrt(5))*i;
+  const m=new THREE.Mesh(new THREE.SphereGeometry(i<12?.12:.07,16,16),new THREE.MeshBasicMaterial({color:C.cyan}));
+  m.position.set(R*Math.cos(theta)*Math.sin(phi),R*Math.sin(theta)*Math.sin(phi),R*Math.cos(phi));
+  world.add(m); nodes.push(m);
+}
+const pairs=[],adj=nodes.map(()=>[]);
+for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)
+  if(nodes[i].position.distanceTo(nodes[j].position)<2.2){pairs.push([i,j]);adj[i].push(j);adj[j].push(i);}
+const lp=new Float32Array(pairs.length*6);
+pairs.forEach(([a,b],k)=>lp.set([...nodes[a].position.toArray(),...nodes[b].position.toArray()],k*6));
+const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
+world.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:C.cyan,transparent:true,opacity:.22})));
+
+// packets
+const packets=Array.from({length:22},()=>{
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),new THREE.MeshBasicMaterial({color:C.green}));
+  world.add(m);const a=Math.random()*N|0;
+  return {m,a,b:adj[a][0],t:Math.random(),s:.006+Math.random()*.01};
+});
+
+// starfield
+const sp=new Float32Array(1800*3);
+for(let i=0;i<1800;i++){
+  const r=18+Math.random()*50,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);
+  sp.set([r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b)],i*3);
+}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x7fdcff,size:.08,transparent:true,opacity:.8,depthWrite:false}));
+scene.add(stars);
+
+/* ---- effects ---- */
+const rings=[];
+function shock(i,color){
+  const v=new THREE.Vector3();nodes[i].getWorldPosition(v);
+  const r=new THREE.Mesh(new THREE.RingGeometry(.15,.19,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:1,side:THREE.DoubleSide,depthWrite:false}));
+  r.position.copy(v);r.lookAt(camera.position);scene.add(r);rings.push({r,t:0});
+}
+function shield(i,color){
+  const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.95}));
+  s.position.copy(nodes[i].position);s.scale.setScalar(.1);world.add(s);
+  gsap.to(s.scale,{x:1.7,y:1.7,z:1.7,duration:.9,ease:'back.out(2)'});
+  gsap.to(s.material,{opacity:0,duration:.8,delay:.7,onComplete:()=>{world.remove(s);s.geometry.dispose();s.material.dispose();}});
+}
+function spawnAttacker(target,done){
+  const end=nodes[target].position.clone();
+  const start=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(15);
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(.25),new THREE.MeshBasicMaterial({color:C.red,wireframe:true}));
+  m.position.copy(start);
+  const lg2=new THREE.BufferGeometry().setFromPoints([start,start.clone()]);
+  const line=new THREE.Line(lg2,new THREE.LineBasicMaterial({color:C.red,transparent:true,opacity:.7}));
+  line.frustumCulled=false;
+  world.add(m,line);
+  gsap.to(m.rotation,{x:12,y:12,duration:1.8,ease:'none'});
+  gsap.to(m.position,{x:end.x,y:end.y,z:end.z,duration:1.8,ease:'power2.in',
+    onUpdate:()=>{const a=lg2.attributes.position;a.setXYZ(0,start.x,start.y,start.z);a.setXYZ(1,m.position.x,m.position.y,m.position.z);a.needsUpdate=true;},
+    onComplete:()=>{world.remove(m,line);m.geometry.dispose();m.material.dispose();lg2.dispose();line.material.dispose();done();}});
+}
+
+/* ---- node state ---- */
+const STATE_COLOR={ok:C.cyan,bad:C.red,iso:C.amber};
+function tint(color,target){const c=new THREE.Color(color);gsap.to(target,{r:c.r,g:c.g,b:c.b,duration:.4});}
+function setNode(i,s){
+  state[i]=s;
+  tint(STATE_COLOR[s],nodes[i].material.color);
+  nodes[i].scale.setScalar(2.4);
+  refreshCore();updateUI();
+}
+function refreshCore(){
+  const col=state.includes('bad')?C.red:state.includes('iso')?C.amber:C.cyan;
+  tint(col,coreMat.color);tint(col,glowU.c.value);
+}
+
+/* ---- mouse + resize + loop ---- */
+const mouse={x:0,y:0};
+const cur=$('.cursor'),qx=gsap.quickTo(cur,'x',{duration:.25}),qy=gsap.quickTo(cur,'y',{duration:.25});
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=e.clientY/innerHeight*2-1;qx(e.clientX);qy(e.clientY);});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();sizeChart();});
+
+const clock=new THREE.Clock(),ONE=new THREE.Vector3(1,1,1);let autoRot=0;
+(function loop(){
+  requestAnimationFrame(loop);
+  const t=clock.getElapsedTime();
+  autoRot+=.0025;
+  world.rotation.y=autoRot+spin.y;
+  world.rotation.x+=((mouse.y*.3)-world.rotation.x)*.05;
+  camera.position.z=10+intro.z+scr.z;
+  camera.position.x+=((mouse.x*.6)-camera.position.x)*.04;
+  camera.position.y+=((-mouse.y*.4)-camera.position.y)*.04;
+  camera.lookAt(0,0,0);
+  core.rotation.x=t*.3;core.rotation.y=t*.5;
+  orbit.rotation.z=t*.4;orbit2.rotation.z=-t*.3;
+  const pulse=state.includes('bad')?1+Math.sin(t*10)*.06:1+Math.sin(t*2)*.03;
+  core.scale.setScalar(pulse);
+  stars.rotation.y=t*.01;
+  nodes.forEach(n=>n.scale.lerp(ONE,.08));
+  packets.forEach(p=>{
+    p.t+=p.s;
+    if(p.t>=1){p.a=p.b;const nb=adj[p.a];p.b=nb[Math.random()*nb.length|0];p.t=0;}
+    p.m.position.lerpVectors(nodes[p.a].position,nodes[p.b].position,p.t);
+    p.m.material.color.setHex(state[p.a]==='bad'?C.red:C.green);
+  });
+  for(let i=rings.length-1;i>=0;i--){
+    const e=rings[i];e.t+=.02;e.r.scale.setScalar(1+e.t*12);e.r.material.opacity=1-e.t;
+    if(e.t>=1){scene.remove(e.r);e.r.geometry.dispose();e.r.material.dispose();rings.splice(i,1);}
+  }
+  renderer.render(scene,camera);
+})();
+
+/* ================= SCROLL-DRIVEN CAMERA ================= */
+const X=mobile?0:3.2;
+const stl=gsap.timeline({scrollTrigger:{trigger:'main',start:'top top',end:'bottom bottom',scrub:1.5}});
+stl.to(spin,{y:Math.PI*2,duration:4,ease:'none'},0)
+   .to(world.position,{x:mobile?0:-X,y:0,duration:1},0).to(scr,{z:-1.5,duration:1},0)
+   .to(world.position,{x:mobile?0:X,y:-.3,duration:1}).to(scr,{z:2,duration:1},'<')
+   .to(world.position,{x:mobile?0:-X,y:.3,duration:1}).to(scr,{z:-3,duration:1},'<')
+   .to(world.position,{x:0,y:0,duration:1}).to(scr,{z:-6,duration:1},'<');
+
+/* ================= UI HELPERS ================= */
+function scramble(el){
+  const fin=el.dataset.t||el.textContent;el.dataset.t=fin;
+  const ch='!<>-_\\/[]{}=+*^?#01';let f=0;
+  const iv=setInterval(()=>{
+    el.textContent=fin.split('').map((c,i)=>c===' '?' ':i<f/2?c:ch[Math.random()*ch.length|0]).join('');
+    if(++f>fin.length*2+2){el.textContent=fin;clearInterval(iv);}
+  },30);
+}
+document.querySelectorAll('.scr').forEach(el=>ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>scramble(el)}));
+ScrollTrigger.batch('.reveal',{start:'top 90%',once:true,onEnter:b=>
+  gsap.fromTo(b,{y:60,opacity:0,clipPath:'inset(0 0 100% 0)'},{y:0,opacity:1,clipPath:'inset(0 0 0% 0)',stagger:.12,duration:.9,ease:'power3.out',clearProps:'clipPath'})});
+$('#nav') && addEventListener('scroll',()=>$('#nav').classList.toggle('scrolled',scrollY>60));
+
+function toast(msg,ok=false){
+  const t=document.createElement('div');t.className='toast'+(ok?' ok':'');t.textContent=msg;document.body.appendChild(t);
+  gsap.fromTo(t,{x:140,opacity:0},{x:0,opacity:1,duration:.5,ease:'back.out(1.6)'});
+  gsap.to(t,{x:140,opacity:0,duration:.5,delay:2.4,onComplete:()=>t.remove()});
+}
+// 3D tilt
+function addTilt(el){
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`perspective(800px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateZ(8px)`;
+  });
+  el.addEventListener('mouseleave',()=>el.style.transform='');
+}
+document.querySelectorAll('.tilt').forEach(addTilt);
+
+/* ================= DEVICES ================= */
+const devices=[
+  ['GW-01','Edge Gateway'],['CAM-01','IP Camera'],['CAM-03','IP Camera'],['THERM-02','Thermostat'],
+  ['LOCK-05','Smart Lock'],['SNS-17','Environmental Sensor'],['METER-09','Smart Meter'],['PLC-07','Industrial PLC'],
+  ['SNS-22','Motion Sensor'],['HUB-04','Zigbee Hub'],['PUMP-11','Pump Controller'],['CAM-06','IP Camera']
+].map(([id,type])=>({id,type}));
+const ST_TXT={ok:'● SECURE · VERIFIED',bad:'✖ COMPROMISED',iso:'▲ ISOLATED · QUARANTINE'};
+const grid=$('#devGrid');
+devices.forEach((d,i)=>{
+  const el=document.createElement('div');
+  el.className='dev reveal';el.id='dev'+i;
+  el.innerHTML=`<div class="id">${d.id}</div><div class="type">${d.type}</div><div class="st"></div>`;
+  addTilt(el);
+  el.addEventListener('click',()=>{
+    const next=state[i]==='ok'?'iso':'ok';
+    setNode(i,next);shield(i,next==='iso'?C.amber:C.green);
+    log(next==='iso'?'med':'info',`MANUAL ➜ ${d.id} ${next==='iso'?'isolated':'restored'} by operator`);
+  });
+  grid.appendChild(el);
+});
+
+let blocked=1284;
+function updateUI(){
+  devices.forEach((_,i)=>{
+    const el=$('#dev'+i);if(!el)return;
+    el.classList.remove('bad','iso');if(state[i]!=='ok')el.classList.add(state[i]);
+    el.querySelector('.st').textContent=ST_TXT[state[i]];
+  });
+  const bad=state.filter(s=>s==='bad').length,ok=state.filter(s=>s==='ok').length;
+  $('#cBad').textContent=bad;$('#cBlocked').textContent=blocked.toLocaleString();
+  const pct=Math.round(ok/N*100);
+  $('#hpct').textContent=pct+'%';$('#hbar i').style.width=pct+'%';
+  $('#hbar').classList.toggle('warn',pct<80);
+}
+updateUI();
+
+/* ================= FEED + TERMINAL ================= */
+const feed=$('#feed'),term=$('#term');
+function log(sev,msg){
+  const r=document.createElement('div');r.className='row '+sev;
+  r.innerHTML='<span class="ts"></span><span class="sev"></span><span class="msg"></span>';
+  r.children[0].textContent=new Date().toLocaleTimeString('en-GB');
+  r.children[1].textContent=sev.toUpperCase();r.children[2].textContent=msg;
+  feed.prepend(r);while(feed.children.length>40)feed.lastChild.remove();
+}
+function tprint(msg,cls='dim'){
+  const d=document.createElement('div');d.className=cls;d.textContent=msg;term.appendChild(d);term.scrollTop=term.scrollHeight;
+  while(term.children.length>80)term.firstChild.remove();
+}
+tprint('SDIOT defense engine ready. Select an attack and launch.','dim');
+
+/* ================= ATTACK SIMULATOR ================= */
+const attacks=[
+  {name:'PORT SCAN',msg:id=>`Port scan from 10.0.4.88 → ${id}`},
+  {name:'BRUTE FORCE',msg:id=>`Brute-force login: 47 attempts/min on ${id}`},
+  {name:'MQTT FLOOD',msg:id=>`MQTT publish flood from ${id} (3.2k msg/s)`},
+  {name:'MALWARE FIRMWARE',msg:id=>`Unsigned firmware blob detected on ${id}`}
+];
+let atk=0,autoDefend=true;
+const chips=$('#chips');
+attacks.forEach((a,i)=>{
+  const c=document.createElement('div');c.className='chip'+(i===0?' on':'');c.textContent=a.name;
+  c.onclick=()=>{atk=i;[...chips.children].forEach((x,k)=>x.classList.toggle('on',k===i));};
+  chips.appendChild(c);
+});
+
+const steps=[...document.querySelectorAll('.step')];
+function setStep(n){steps.forEach((s,i)=>{s.classList.toggle('done',i<n);s.classList.toggle('active',i===n);});}
+
+let spreadIv=null;
+function launchAttack(){
+  const pool=[...Array(12).keys()].filter(i=>state[i]==='ok');
+  if(!pool.length){tprint('No clean device left to target. Restore the mesh first.','warn');return;}
+  const t=pool[Math.random()*pool.length|0],id=devices[t].id,a=attacks[atk];
+  tprint(`> ${a.name} launched at ${id}`,'bad');
+  log('high',a.msg(id));spikeTraffic();
+  spawnAttacker(t,()=>{
+    shock(t,C.red);setNode(t,'bad');
+    if(autoDefend)defendSeq(t,a);
+    else{tprint(`✖ ${id} COMPROMISED. No defense active, malware spreading...`,'bad');toast('DEVICE COMPROMISED · '+id);startSpread();}
+  });
+}
+function defendSeq(t,a){
+  const id=devices[t].id;
+  setStep(0);tprint(`[DETECT]  anomaly score 0.97 on ${id}`,'warn');
+  setTimeout(()=>{setStep(1);tprint(`[ANALYZE] ${a.name} · blast radius ≈ 3 nodes`,'warn');},600);
+  setTimeout(()=>{setStep(2);setNode(t,'iso');shield(t,C.amber);tprint(`[ISOLATE] ${id} quarantined at gateway`,'ok');log('high',`AUTO-QUARANTINE ➜ ${id} isolated from mesh`);},1200);
+  setTimeout(()=>{setStep(3);tprint(`[RECOVER] verifying firmware signature on ${id}...`,'ok');},2400);
+  setTimeout(()=>{
+    setNode(t,'ok');shield(t,C.green);setStep(4);blocked++;updateUI();
+    tprint(`✔ ${id} restored · threat neutralized`,'ok');log('info',`SELF-HEAL ➜ ${id} verified & restored`);
+    toast('THREAT NEUTRALIZED · '+id,true);
+  },3400);
+}
+function startSpread(){
+  if(spreadIv)return;
+  spreadIv=setInterval(()=>{
+    const bad=state.map((s,i)=>s==='bad'?i:-1).filter(i=>i>=0);
+    if(autoDefend){clearInterval(spreadIv);spreadIv=null;containAll();return;}
+    const cand=new Set();bad.forEach(b=>adj[b].forEach(n=>state[n]==='ok'&&cand.add(n)));
+    if(!cand.size||bad.length>=26){clearInterval(spreadIv);spreadIv=null;tprint('⚠ MESH FULLY COMPROMISED. Enable Auto-Defense!','bad');return;}
+    const arr=[...cand],n=arr[Math.random()*arr.length|0];
+    setNode(n,'bad');shock(n,C.red);
+    if(n<12){tprint(`  lateral movement → ${devices[n].id} infected`,'bad');log('high',`Lateral movement → ${devices[n].id} infected`);}
+  },650);
+}
+function containAll(){
+  const bad=state.map((s,i)=>s==='bad'?i:-1).filter(i=>i>=0);
+  if(!bad.length)return;
+  tprint(`[AUTO-DEFENSE] engaged · isolating ${bad.length} nodes`,'ok');setStep(2);
+  bad.forEach((i,k)=>setTimeout(()=>{setNode(i,'iso');shield(i,C.amber);},k*110));
+  const wait=bad.length*110+1200;
+  setTimeout(()=>setStep(3),bad.length*110);
+  setTimeout(()=>{bad.forEach((i,k)=>setTimeout(()=>{setNode(i,'ok');shield(i,C.green);},k*70));},wait);
+  setTimeout(()=>{blocked+=bad.length;setStep(4);updateUI();tprint('✔ mesh restored · all nodes verified','ok');toast('MESH RESTORED',true);},wait+bad.length*70+500);
+}
+function restoreAll(){
+  clearInterval(spreadIv);spreadIv=null;
+  state.forEach((s,i)=>{if(s!=='ok'){setNode(i,'ok');shield(i,C.green);}});
+  setStep(-1);tprint('↺ manual reset · all nodes restored','ok');
+}
+$('#launch').onclick=launchAttack;
+$('#restore').onclick=restoreAll;
+$('#autoToggle').addEventListener('change',e=>{
+  autoDefend=e.target.checked;
+  tprint(`AUTO-DEFENSE ${autoDefend?'ENABLED':'DISABLED'}`,autoDefend?'ok':'warn');
+  log(autoDefend?'info':'med',`AUTO-DEFENSE ${autoDefend?'ENABLED':'DISABLED'}`);
+  toast(`AUTO-DEFENSE ${autoDefend?'ENABLED':'DISABLED'}`,autoDefend);
+  if(autoDefend&&state.includes('bad')){clearInterval(spreadIv);spreadIv=null;containAll();}
+});
+
+// ambient events (swap with real telemetry later)
+const ambient=[
+  ['info','Heartbeat OK · 48/48 nodes responding'],['info','Encrypted telemetry batch received · 2.3 MB'],
+  ['info','Policy sync complete · GW-01'],['info','OTA update staged for METER-09 (signature ✔)'],
+  ['low','Certificate nearing expiry on THERM-02'],['low','Unusual DNS query rate on HUB-04']
+];
+setInterval(()=>{const e=ambient[Math.random()*ambient.length|0];log(e[0],e[1]);},2300);
+setInterval(()=>{if(autoDefend&&!state.includes('bad')&&!state.includes('iso')&&scrollY<innerHeight*.8)launchAttack();},16000);
+
+/* ================= TRAFFIC CHART ================= */
+const cv=$('#chart'),cx=cv.getContext('2d');
+const traffic=Array.from({length:70},()=>30+Math.random()*20);
+function sizeChart(){const d=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0);}
+sizeChart();
+setInterval(()=>{traffic.shift();traffic.push(25+Math.random()*25+Math.sin(Date.now()/900)*8);},700);
+function spikeTraffic(){traffic.shift();traffic.push(90+Math.random()*8);}
+(function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight;cx.clearRect(0,0,w,h);
+  cx.strokeStyle='rgba(0,240,255,.08)';cx.lineWidth=1;
+  for(let y=0;y<=h;y+=h/5){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke();}
+  const pts=traffic.map((v,i)=>[i/(traffic.length-1)*w,h-(v/100)*h*.9]);
+  cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));
+  cx.strokeStyle='#00f0ff';cx.lineWidth=2;cx.shadowColor='#00f0ff';cx.shadowBlur=12;cx.stroke();cx.shadowBlur=0;
+  cx.lineTo(w,h);cx.lineTo(0,h);cx.closePath();
+  const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,240,255,.35)');g.addColorStop(1,'rgba(0,240,255,0)');
+  cx.fillStyle=g;cx.fill();requestAnimationFrame(draw);
+})();
+
+/* ================= BOOT → CINEMATIC INTRO ================= */
+const bootLines=['[ OK ] Initializing kernel sentinel...','[ OK ] Loading IoT device registry (48 nodes)','[ OK ] Mounting threat intelligence feed','[WARN] Anomaly model calibrating...','[ OK ] Self-defense engine armed','[ OK ] Establishing secure mesh...'];
+bootLines.forEach((l,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent=l;$('#bootText').appendChild(d);},i*450));
+gsap.set('.hero-in > *, .hero-stats .hs',{opacity:0});
+const o={v:0};
+gsap.to(o,{v:100,duration:3,ease:'power1.inOut',
+  onUpdate:()=>{$('.pct').textContent=Math.round(o.v)+'%';$('.bar i').style.width=o.v+'%';},
+  onComplete:()=>{
+    gsap.timeline()
+      .to('.boot',{scale:1.15,opacity:0,duration:.5,ease:'power2.in'})
+      .to('#loader',{clipPath:'circle(0% at 50% 50%)',duration:1.2,ease:'power4.inOut'},'-=.1')
+      .to(intro,{z:0,duration:3,ease:'power3.out'},'<')
+      .fromTo('.hero-in > *',{y:40,opacity:0,filter:'blur(10px)'},{y:0,opacity:1,filter:'blur(0px)',stagger:.14,duration:.9,ease:'power3.out'},'-=1.8')
+      .set('#loader',{display:'none'});
+  }
+});
+setTimeout(()=>{log('info','Mesh online · 48 nodes · self-defense armed');log('info','Gateway GW-01 reports clean firmware');},3500);
+</script>
+</body>
+</html>
