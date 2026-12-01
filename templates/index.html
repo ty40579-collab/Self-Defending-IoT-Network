@@ -107,7 +107,24 @@ h1{font-family:Orbitron;font-weight:900;line-height:1.05;font-size:clamp(2.2rem,
 .hbar.warn i{background:linear-gradient(90deg,var(--red),var(--amber))}
 
 /* monitor */
-.monitor-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+
+.threat-summary{display:grid;gap:16px}
+.threat-total{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.threat-total strong{font-family:'Share Tech Mono';font-size:34px;color:var(--cyan)}
+.threat-total span,.threat-count span{font-family:'Share Tech Mono';font-size:11px;color:var(--muted);letter-spacing:1px}
+.threat-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.threat-count{display:flex;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--line);font-family:'Share Tech Mono';font-size:12px}
+.threat-count strong{color:var(--text)}
+.threat-count.critical strong,.threat-count.high strong{color:var(--red)}
+.threat-count.medium strong{color:var(--amber)}
+.threat-count.low strong{color:var(--cyan)}
+.threat-events{max-height:190px;overflow:auto;font-family:'Share Tech Mono';font-size:12px}
+.threat-event{padding:9px 4px;border-bottom:1px dashed rgba(0,240,255,.10)}
+.threat-event strong{display:block;color:var(--text);margin-bottom:4px}
+.threat-event small{color:var(--muted)}
+.threat-empty{color:var(--muted);font-size:12px;padding:12px 0}
+
 .feed{height:380px;overflow:hidden;display:flex;flex-direction:column;font-family:'Share Tech Mono';font-size:13px}
 .row{display:grid;grid-template-columns:80px 60px 1fr;gap:10px;padding:8px 6px;border-bottom:1px dashed rgba(0,240,255,.08);animation:slide .5s ease}
 .row .ts{color:var(--muted)}.row .sev{font-weight:bold}
@@ -218,6 +235,27 @@ footer{position:relative;z-index:2;text-align:center;padding:40px;color:var(--mu
     <div class="monitor-grid">
       <div class="panel reveal"><div class="panel-title">EVENT STREAM <span class="live">● LIVE</span></div><div id="feed" class="feed"></div></div>
       <div class="panel reveal"><div class="panel-title">NETWORK TRAFFIC (pkt/s)</div><canvas id="chart"></canvas></div>
+      <div class="panel reveal">
+        <div class="panel-title">THREAT INTELLIGENCE <span class="live" id="threatStatus">● LIVE</span></div>
+        <div class="threat-summary">
+          <div class="threat-total">
+            <strong id="threatTotal">—</strong>
+            <span>RETAINED ANOMALY ASSESSMENTS</span>
+          </div>
+          <div class="threat-counts">
+            <div class="threat-count critical"><span>CRITICAL</span><strong id="threatCritical">0</strong></div>
+            <div class="threat-count high"><span>HIGH</span><strong id="threatHigh">0</strong></div>
+            <div class="threat-count medium"><span>MEDIUM</span><strong id="threatMedium">0</strong></div>
+            <div class="threat-count low"><span>LOW</span><strong id="threatLow">0</strong></div>
+          </div>
+          <div>
+            <div class="panel-title">RECENT ANOMALY EVENTS</div>
+            <div class="threat-events" id="threatEvents">
+              <p class="threat-empty">Waiting for recorded threat assessments...</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -134,6 +134,53 @@
     }
   }
 
+  function renderThreatIntel(intelligence, events) {
+    const severity = intelligence.anomalies_by_severity || {};
+    setText("threatTotal", number(intelligence.anomalies || 0));
+    setText("threatCritical", number(severity.critical || 0));
+    setText("threatHigh", number(severity.high || 0));
+    setText("threatMedium", number(severity.medium || 0));
+    setText("threatLow", number(severity.low || 0));
+
+    const container = byId("threatEvents");
+    if (!container) return;
+    container.replaceChildren();
+
+    const anomalies = events.filter(event =>
+      String(event.event_type || "").toLowerCase() ===
+      "intelligence.anomaly_detected"
+    );
+
+    if (!anomalies.length) {
+      const empty = document.createElement("p");
+      empty.className = "threat-empty";
+      empty.textContent = "No anomaly events have been recorded.";
+      container.appendChild(empty);
+      return;
+    }
+
+    anomalies.slice(0, 12).forEach(event => {
+      const item = document.createElement("div");
+      item.className = "threat-event";
+
+      const heading = document.createElement("strong");
+      heading.textContent =
+        `${String(event.severity || "warning").toUpperCase()} · ` +
+        (event.device_uid || "Unknown device");
+
+      const message = document.createElement("div");
+      message.textContent = event.message || "Anomaly detected";
+
+      const time = document.createElement("small");
+      time.textContent = event.created_at
+        ? new Date(event.created_at).toLocaleString()
+        : "Time unavailable";
+
+      item.append(heading, message, time);
+      container.appendChild(item);
+    });
+  }
+
   function renderDevices() {
     const grid = byId("devGrid");
     if (!grid) return;
@@ -181,7 +228,7 @@
     });
   }
 
-  function showDevice(device) {
+  async function showDevice(device) {
     selectedDevice = device;
 
     const term = byId("term");
@@ -207,6 +254,69 @@
       div.textContent = line;
       term.appendChild(div);
     });
+
+    const loading = document.createElement("div");
+    loading.textContent = "Loading recorded threat assessments...";
+    term.appendChild(loading);
+
+    try {
+      const result = await getJSON(
+        `/api/intelligence/devices/${encodeURIComponent(device.device_uid)}/threats?limit=10`
+      );
+
+      // Do not let a slow response overwrite a newer device selection.
+      if (!selectedDevice || selectedDevice.device_uid !== device.device_uid) return;
+      loading.remove();
+
+      const baseline = result.baseline;
+      const assessments = Array.isArray(result.assessments)
+        ? result.assessments : [];
+
+      const details = [
+        "THREAT INTELLIGENCE",
+        `Baseline: ${baseline ? "TRAINED" : "NOT TRAINED"}`,
+        baseline
+          ? `Baseline samples: ${baseline.sample_count}`
+          : "At least 20 valid telemetry samples are required to train a baseline.",
+        baseline ? `Model: ${baseline.model_version}` : "",
+        baseline ? `Trained at: ${baseline.trained_at}` : "",
+        `Recorded assessments: ${assessments.length}`
+      ].filter(Boolean);
+
+      details.forEach(value => {
+        const div = document.createElement("div");
+        div.textContent = value;
+        term.appendChild(div);
+      });
+
+      if (!assessments.length) {
+        const empty = document.createElement("div");
+        empty.textContent = "No threat assessments have been recorded for this device.";
+        term.appendChild(empty);
+      }
+
+      assessments.forEach(assessment => {
+        const item = document.createElement("div");
+        const reasons = Array.isArray(assessment.reasons)
+          ? assessment.reasons.join(", ") : "No explanation recorded";
+
+        item.textContent =
+          `${assessment.anomaly ? "ANOMALY" : "NORMAL"} · ` +
+          `${String(assessment.severity || "low").toUpperCase()} · ` +
+          `Score ${Number(assessment.anomaly_score || 0).toFixed(2)}/100 · ` +
+          `Confidence ${(Number(assessment.confidence || 0) * 100).toFixed(1)}% · ` +
+          `${assessment.assessed_at || "Time unavailable"} · ` +
+          `Reasons: ${reasons}`;
+
+        term.appendChild(item);
+      });
+
+      term.scrollTop = term.scrollHeight;
+    } catch (error) {
+      if (!selectedDevice || selectedDevice.device_uid !== device.device_uid) return;
+      loading.textContent = "Threat assessment history is currently unavailable.";
+      console.warn("Device threat history unavailable:", error);
+    }
   }
 
   function renderEvents(events) {
@@ -363,7 +473,11 @@
     }
 
     if (eventData) {
-      renderEvents(Array.isArray(eventData.events) ? eventData.events : []);
+      const events = Array.isArray(eventData.events) ? eventData.events : [];
+      renderEvents(events);
+      if (intelligence) renderThreatIntel(intelligence, events);
+    } else if (intelligence) {
+      renderThreatIntel(intelligence, []);
     }
 
     if (health) {
