@@ -1,12 +1,65 @@
 {% extends "base.html" %}
 {% block title %}Alert History{% endblock %}
-{% block eyebrow %}AUDIT / LEGACY ALERT RECORDS{% endblock %}
+{% block eyebrow %}SECURITY OPERATIONS / AUDIT HISTORY{% endblock %}
 {% block page_title %}Alert History{% endblock %}
-{% block page_description %}Previously recorded alert rows from the legacy alert store.{% endblock %}
+{% block page_description %}Review previously recorded alert events from the application's alert database.{% endblock %}
+
 {% block content %}
-<section class="ops-card"><div class="ops-heading"><div><span class="ops-kicker">DATABASE RECORDS</span><h2>Alert history</h2></div><span class="ops-chip">READ ONLY</span></div>
-<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>ID</th><th>Timestamp</th><th>Alert</th><th>Severity</th><th>Recorded action</th></tr></thead><tbody>
-{% for alert in alerts %}<tr><td>{{ alert[0] }}</td><td>{{ alert[1] }}</td><td>{{ alert[2] }}</td><td>{{ alert[3] }}</td><td>{{ alert[4] }}</td></tr>{% else %}<tr><td colspan="5">No alert records are currently stored.</td></tr>{% endfor %}
-</tbody></table></div></section>
-<p class="ops-note">This legacy alert table is distinct from the device intelligence assessment history.</p>
+<div class="nd-layout">
+    <section class="nd-hero">
+        <div>
+            <span class="nd-kicker">SECURITY EVENT RECORDS</span>
+            <h2>Alert intelligence history</h2>
+            <p>Review recorded alerts and their associated severity and response labels.</p>
+        </div>
+        <span class="nd-status">READ ONLY</span>
+    </section>
+
+    <section class="nd-panel">
+        <div class="nd-panel-heading">
+            <div>
+                <span class="nd-kicker">DATABASE HISTORY</span>
+                <h2>Recorded security alerts</h2>
+            </div>
+            <span class="nd-status">AUDIT VIEW</span>
+        </div>
+
+        <div class="nd-table-wrap">
+            <table class="nd-table">
+                <thead>
+                    <tr>
+                        <th>Event ID</th>
+                        <th>Timestamp</th>
+                        <th>Alert description</th>
+                        <th>Severity</th>
+                        <th>Recorded response</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert[0] }}</td>
+                        <td>{{ alert[1] }}</td>
+                        <td>{{ alert[2] }}</td>
+                        <td>
+                            <span class="nd-status">{{ alert[3] }}</span>
+                        </td>
+                        <td>{{ alert[4] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="nd-empty">
+                            No alert records are currently stored.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="nd-note">
+            These are stored alert records. They are not a live count of network attacks.
+            A simulated response label does not prove that a device was isolated.
+        </p>
+    </section>
+</div>
 {% endblock %}

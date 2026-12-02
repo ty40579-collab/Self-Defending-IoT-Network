@@ -1,14 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Device Registry{% endblock %}
-{% block eyebrow %}ASSET INVENTORY / ENDPOINTS{% endblock %}
-{% block page_title %}Device Management{% endblock %}
-{% block page_description %}Registered IoT endpoints and their recorded lifecycle states.{% endblock %}
+{% block title %}Device Registry · Self-Defending IoT{% endblock %}
+{% block eyebrow %}ENDPOINT MANAGEMENT{% endblock %}
+{% block page_title %}Device Registry{% endblock %}
+{% block page_description %}Inspect devices registered with the IoT coordinator.{% endblock %}
 {% block content %}
-<div class="ops-layout" data-ops-page="devices">
-<section class="ops-grid"><div class="ops-card ops-stat"><span>REGISTERED ENDPOINTS</span><strong id="opDeviceCount">—</strong><small>Records in the device registry</small></div></section>
-<section class="ops-card"><div class="ops-heading"><div><span class="ops-kicker">DEVICE INVENTORY</span><h2>Registered devices</h2></div><span class="ops-chip">READ ONLY</span></div>
-<div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>Name</th><th>Device ID</th><th>IP address</th><th>Type</th><th>Status</th><th>Trust</th><th>Protocol</th></tr></thead><tbody id="opDeviceRows"><tr><td colspan="7">Loading device registry...</td></tr></tbody></table></div></section>
-<p class="ops-note">Lifecycle status is an application record. Only confirmed firewall operations establish an isolation record; a device marked active is not proof of network reachability.</p>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">CONNECTED ENDPOINT REGISTRY</div>
+    <h2>Device intelligence</h2>
+    <p class="nd-muted">Registry entries do not necessarily mean a device is currently connected.</p>
+    <span class="nd-status" id="devicePageState">LOADING DEVICE REGISTRY</span>
+  </section>
+  <div class="nd-span-4 nd-stat"><small>Registered endpoints</small><strong id="deviceTotal">—</strong></div>
+  <div class="nd-span-4 nd-stat"><small>Active devices</small><strong id="deviceActive">—</strong></div>
+  <div class="nd-span-4 nd-stat"><small>Isolated devices</small><strong id="deviceIsolated">—</strong></div>
+  <section class="nd-span-12 nd-panel">
+    <div class="nd-kicker">REGISTERED DEVICES</div>
+    <h3>Endpoint inventory</h3>
+    <div class="nd-table-wrap">
+      <table class="nd-table">
+        <thead><tr><th>Device</th><th>IP address</th><th>Type</th><th>Trust</th><th>Status</th></tr></thead>
+        <tbody id="deviceTable"><tr><td colspan="5">Loading devices…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

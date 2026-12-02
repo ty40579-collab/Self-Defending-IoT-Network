@@ -1,15 +1,49 @@
 {% extends "base.html" %}
 {% block title %}CSV Analysis Result{% endblock %}
-{% block eyebrow %}OFFLINE DATASET / ANALYSIS RESULT{% endblock %}
+{% block eyebrow %}OFFLINE CLASSIFICATION / RESULTS{% endblock %}
 {% block page_title %}CSV Analysis Result{% endblock %}
-{% block page_description %}Classification summary for the uploaded dataset.{% endblock %}
+{% block page_description %}Classification summary produced by the uploaded dataset workflow.{% endblock %}
+
 {% block content %}
-<div class="ops-layout">
-<section class="ops-grid">
-<div class="ops-card ops-stat"><span>TOTAL RECORDS</span><strong>{{ result.total_records }}</strong></div>
-<div class="ops-card ops-stat"><span>SAFE RECORDS</span><strong>{{ result.safe_records }}</strong></div>
-<div class="ops-card ops-stat"><span>THREAT RECORDS</span><strong>{{ result.attack_records }}</strong></div>
-</section>
-<section class="ops-card ops-warning"><h2>Offline analysis only</h2><p>This result describes classification of the uploaded CSV. Any response label such as “SIMULATION: Device isolated” is a simulation only. No real device was disconnected or blocked by this upload.</p><a class="panel-link" href="{{ url_for('upload_page') }}">Analyse another dataset →</a></section>
+<div class="nd-layout">
+    <section class="nd-hero">
+        <div>
+            <span class="nd-kicker">ANALYSIS COMPLETED</span>
+            <h2>Dataset classification summary</h2>
+            <p>These values describe the uploaded dataset, not live network activity.</p>
+        </div>
+        <span class="nd-status">OFFLINE RESULT</span>
+    </section>
+
+    <section class="nd-grid nd-result-grid">
+        <article class="nd-stat">
+            <span>TOTAL RECORDS</span>
+            <strong>{{ result.total_records }}</strong>
+            <small>Rows processed</small>
+        </article>
+        <article class="nd-stat">
+            <span>SAFE RECORDS</span>
+            <strong>{{ result.safe_records }}</strong>
+            <small>Classified as normal</small>
+        </article>
+        <article class="nd-stat">
+            <span>THREAT RECORDS</span>
+            <strong>{{ result.attack_records }}</strong>
+            <small>Classified as attacks</small>
+        </article>
+    </section>
+
+    <section class="nd-panel nd-warning">
+        <span class="nd-kicker">IMPORTANT SECURITY NOTICE</span>
+        <h2>Offline analysis only</h2>
+        <p>
+            The classification results apply only to the uploaded CSV dataset.
+            A response label such as "SIMULATION: Device isolated" does not mean
+            that a real network device was disconnected or blocked.
+        </p>
+        <a class="nd-action nd-action-link" href="{{ url_for('upload_page') }}">
+            Analyse another dataset
+        </a>
+    </section>
 </div>
 {% endblock %}

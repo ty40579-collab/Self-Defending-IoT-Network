@@ -1,14 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Dataset Analysis{% endblock %}
-{% block eyebrow %}OFFLINE ANALYSIS / CSV WORKFLOW{% endblock %}
+{% block eyebrow %}OFFLINE SECURITY ANALYSIS / CSV{% endblock %}
 {% block page_title %}Dataset Analysis{% endblock %}
-{% block page_description %}Upload a compatible CSV for offline classification using the legacy model.{% endblock %}
+{% block page_description %}Upload a compatible CSV dataset for offline classification using the existing application model.{% endblock %}
+
 {% block content %}
-<section class="ops-card ops-upload"><span class="ops-kicker">LEGACY CSV CLASSIFIER</span><h2>Analyse a dataset</h2>
-<p class="ops-muted">This workflow analyses an uploaded CSV file. It does not inspect live MQTT traffic or isolate a real network device.</p>
-<form class="ops-form" action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
-<label for="trafficFile">Select CSV dataset</label><input id="trafficFile" type="file" name="file" accept=".csv,text/csv" required>
-<button class="btn btn-secondary" type="submit">Analyse CSV dataset</button>
-</form>
-<p class="ops-note">The legacy classifier requires its expected feature columns. A simulated response label in the result is not a real firewall action.</p></section>
+<div class="nd-layout">
+    <section class="nd-hero">
+        <div>
+            <span class="nd-kicker">OFFLINE DATASET WORKFLOW</span>
+            <h2>Analyse network traffic data</h2>
+            <p>Submit a compatible CSV file to inspect its classification results.</p>
+        </div>
+        <span class="nd-status">SIMULATION ONLY</span>
+    </section>
+
+    <section class="nd-panel nd-upload-panel">
+        <span class="nd-kicker">CSV CLASSIFICATION</span>
+        <h2>Select your dataset</h2>
+        <p class="nd-muted">
+            The uploaded file is processed using the existing CSV classification workflow.
+            The expected feature columns must be present in the dataset.
+        </p>
+
+        <form class="nd-upload-form" action="{{ url_for('upload_file') }}"
+              method="POST" enctype="multipart/form-data">
+            <label for="trafficFile">Choose a CSV dataset</label>
+            <input id="trafficFile" type="file" name="file"
+                   accept=".csv,text/csv" required>
+            <button class="nd-action" type="submit">Analyse CSV dataset</button>
+        </form>
+
+        <div class="nd-warning">
+            <strong>Important security limitation</strong>
+            <p>
+                This is offline dataset analysis. It does not inspect live MQTT traffic,
+                block network packets, disconnect devices or perform real firewall isolation.
+                Any simulated response in the result is only a demonstration label.
+            </p>
+        </div>
+    </section>
+</div>
 {% endblock %}

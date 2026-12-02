@@ -1,23 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Traffic Analysis{% endblock %}
-{% block eyebrow %}NETWORK OBSERVABILITY / TRAFFIC{% endblock %}
+{% block title %}Traffic Analysis · Self-Defending IoT{% endblock %}
+{% block eyebrow %}TELEMETRY ANALYTICS{% endblock %}
 {% block page_title %}Traffic Analysis{% endblock %}
-{% block page_description %}Live MQTT telemetry is kept separate from historical training dataset statistics.{% endblock %}
+{% block page_description %}Inspect actual traffic received by the IoT monitoring service.{% endblock %}
 {% block content %}
-<div class="ops-layout" data-ops-page="traffic">
-<section class="ops-card"><span class="ops-kicker">LIVE MONITORING DATA</span><h2>Observed network activity</h2>
-<div class="ops-grid">
-<div class="ops-stat"><span>MESSAGES RECEIVED</span><strong id="opTrafficMessages">—</strong></div>
-<div class="ops-stat"><span>PAYLOAD DATA</span><strong id="opTrafficBytes">—</strong></div>
-<div class="ops-stat"><span>MONITORED DEVICES</span><strong id="opTrafficDevices">—</strong></div>
-</div><p class="ops-muted" id="opTrafficLast">Retrieving monitoring data...</p></section>
-<section class="ops-card"><span class="ops-kicker">LEGACY TRAINING DATASET</span><h2>Historical dataset statistics</h2>
-<div class="ops-grid">
-<div class="ops-stat"><span>TOTAL RECORDS</span><strong>628,385</strong></div>
-<div class="ops-stat"><span>NORMAL RECORDS</span><strong>362,361</strong></div>
-<div class="ops-stat"><span>ATTACK RECORDS</span><strong>266,024</strong></div>
-</div>
-<p class="ops-note">These are legacy training dataset counts, not live packets, current MQTT messages or real-time attack detections.</p></section>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">NETWORK TRAFFIC INTELLIGENCE</div>
+    <h2>Traffic observability</h2>
+    <p class="nd-muted">Training dataset statistics are not presented as live network traffic.</p>
+    <span class="nd-status warn" id="trafficState">WAITING FOR TELEMETRY</span>
+  </section>
+  <div class="nd-span-4 nd-stat"><small>Received messages</small><strong id="trafficMessages">—</strong></div>
+  <div class="nd-span-4 nd-stat"><small>Received bytes</small><strong id="trafficBytes">—</strong></div>
+  <div class="nd-span-4 nd-stat"><small>Last telemetry</small><strong style="font-size:17px" id="trafficLast">—</strong></div>
+  <section class="nd-span-12 nd-panel">
+    <div class="nd-kicker">DATA INTEGRITY</div>
+    <h3>Live telemetry status</h3>
+    <p class="nd-muted">Traffic totals above come from the monitoring API. A zero count means no telemetry has been recorded by the monitoring service.</p>
+  </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

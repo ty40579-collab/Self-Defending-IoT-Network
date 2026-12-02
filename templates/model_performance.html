@@ -1,20 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Model Intelligence{% endblock %}
-{% block eyebrow %}MACHINE INTELLIGENCE / MODEL STATUS{% endblock %}
+{% block title %}Model Intelligence · Self-Defending IoT{% endblock %}
+{% block eyebrow %}MACHINE LEARNING OBSERVABILITY{% endblock %}
 {% block page_title %}Model Intelligence{% endblock %}
-{% block page_description %}Actual assessment counts and the scope of the device anomaly detector.{% endblock %}
+{% block page_description %}Inspect recorded model assessments and baseline readiness.{% endblock %}
 {% block content %}
-<div class="ops-layout" data-ops-page="model">
-<section class="ops-card"><span class="ops-kicker">DEVICE ANOMALY ENGINE</span><h2>Isolation Forest + MAD</h2>
-<div class="ops-grid">
-<div class="ops-stat"><span>ASSESSMENTS</span><strong id="opModelAssessments">—</strong></div>
-<div class="ops-stat"><span>ANOMALIES</span><strong id="opModelAnomalies">—</strong></div>
-<div class="ops-stat"><span>BASELINES</span><strong id="opModelBaselines">—</strong></div>
-<div class="ops-stat"><span>ASSESSED DEVICES</span><strong id="opModelDevices">—</strong></div>
-</div></section>
-<section class="ops-card"><span class="ops-kicker">EVALUATION LIMITATIONS</span><h2>What these values mean</h2>
-<ul class="ops-list"><li>Assessments and anomalies are stored engine counts, not accuracy percentages.</li><li>At least 20 usable historical samples are required to train a device baseline.</li><li>Historical samples must represent known-normal behaviour; the software cannot prove that independently.</li><li>Missing required inference features cause assessment to be skipped, not automatically classified as an attack.</li><li>The detector score is not a calibrated probability or an independently measured real-world accuracy.</li></ul>
-<p class="ops-note">The legacy uploaded-CSV Random Forest workflow is separate and has its own feature schema. No hardcoded 100% performance claims are displayed here.</p></section>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">ANOMALY DETECTION ENGINE</div>
+    <h2>Model intelligence</h2>
+    <p class="nd-muted">Detection uses Isolation Forest and MAD baseline analysis. These are operational counts, not accuracy measurements.</p>
+    <span class="nd-status" id="modelState">LOADING MODEL INTELLIGENCE</span>
+  </section>
+  <div class="nd-span-3 nd-stat"><small>Assessments</small><strong id="modelAssessments">—</strong></div>
+  <div class="nd-span-3 nd-stat"><small>Anomalies</small><strong id="modelAnomalies">—</strong></div>
+  <div class="nd-span-3 nd-stat"><small>Assessed devices</small><strong id="modelDevices">—</strong></div>
+  <div class="nd-span-3 nd-stat"><small>Trained baselines</small><strong id="modelBaselines">—</strong></div>
+  <section class="nd-span-12 nd-panel">
+    <div class="nd-kicker">MODEL DETAILS</div>
+    <h3>Isolation Forest + MAD</h3>
+    <p class="nd-muted">Model identifier: iot-isolation-forest-mad-v1</p>
+    <p class="nd-muted" id="modelNote">Loading recorded intelligence…</p>
+    <div class="nd-row"><strong>Baseline requirement</strong><span>At least 20 samples</span></div>
+    <div class="nd-row"><strong>Historical data warning</strong><span>Historical telemetry is not independently verified benign.</span></div>
+  </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

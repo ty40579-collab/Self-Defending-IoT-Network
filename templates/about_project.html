@@ -1,19 +1,35 @@
 {% extends "base.html" %}
-{% block title %}Project Details{% endblock %}
-{% block eyebrow %}PROJECT / TECHNICAL OVERVIEW{% endblock %}
-{% block page_title %}Self-Defending IoT Network{% endblock %}
-{% block page_description %}A device-aware IoT monitoring and opt-in network protection platform.{% endblock %}
+{% block title %}About the Project · Self-Defending IoT{% endblock %}
+{% block eyebrow %}SELF-DEFENDING IOT NETWORK{% endblock %}
+{% block page_title %}About the Project{% endblock %}
+{% block page_description %}An intelligent monitoring and network protection platform.{% endblock %}
 {% block content %}
-<div class="ops-layout">
-<section class="ops-card"><span class="ops-kicker">PROJECT PURPOSE</span><h2>Monitor, assess and protect IoT endpoints</h2>
-<p class="ops-muted">Registered IoT devices publish telemetry to a central service. The application persists telemetry, builds device-specific behaviour baselines, records anomaly assessments and provides an opt-in nftables protection backend.</p></section>
-<section class="ops-grid">
-<div class="ops-card"><span class="ops-kicker">PHASE 1</span><h2>Core foundation</h2><p>SQLite registry, lifecycle states, configuration, health checks and audit events.</p></div>
-<div class="ops-card"><span class="ops-kicker">PHASE 2</span><h2>MQTT monitoring</h2><p>Validated MQTT telemetry, persistence, per-device message counts and monitoring APIs.</p></div>
-<div class="ops-card"><span class="ops-kicker">PHASE 3</span><h2>Device intelligence</h2><p>Explicit device baselines, Isolation Forest, median/MAD checks and assessment history.</p></div>
-<div class="ops-card"><span class="ops-kicker">PHASE 4</span><h2>Network protection</h2><p>Authenticated protection APIs and opt-in nftables operations with confirmation checks.</p></div>
-</section>
-<section class="ops-card"><span class="ops-kicker">IMPORTANT LIMITATIONS</span><h2>Security and deployment boundaries</h2>
-<ul class="ops-list"><li>Detection results require evaluation against representative benign and attack traffic.</li><li>A zero-anomaly count is not proof that the network is secure.</li><li>Unit tests do not prove production packet blocking.</li><li>Gateway routing, forwarding, permissions and firewall rules require environment-specific validation.</li><li>CSV analysis is separate from live telemetry and real network enforcement.</li></ul></section>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">PROJECT OVERVIEW</div>
+    <h2>Self-Defending IoT Network</h2>
+    <p class="nd-muted">A central coordinator monitors registered IoT endpoints, assesses abnormal telemetry and supports controlled network protection.</p>
+  </section>
+  <section class="nd-span-6 nd-panel">
+    <div class="nd-kicker">01 / MONITOR</div>
+    <h3>Telemetry collection</h3>
+    <p class="nd-muted">Collect device telemetry through the monitoring service and MQTT integration.</p>
+  </section>
+  <section class="nd-span-6 nd-panel">
+    <div class="nd-kicker">02 / DETECT</div>
+    <h3>Anomaly intelligence</h3>
+    <p class="nd-muted">Use Isolation Forest and MAD-based device baselines to assess unusual behaviour.</p>
+  </section>
+  <section class="nd-span-6 nd-panel">
+    <div class="nd-kicker">03 / PROTECT</div>
+    <h3>Controlled protection</h3>
+    <p class="nd-muted">Protection enforcement is guarded by backend configuration, authorization and firewall confirmation.</p>
+  </section>
+  <section class="nd-span-6 nd-panel">
+    <div class="nd-kicker">04 / RECOVER</div>
+    <h3>Device recovery</h3>
+    <p class="nd-muted">Support controlled recovery workflows without assuming a device is safe merely because telemetry becomes quiet.</p>
+  </section>
 </div>
 {% endblock %}

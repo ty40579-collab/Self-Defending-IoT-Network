@@ -1,18 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Response Centre{% endblock %}
-{% block eyebrow %}GATEWAY DEFENCE / PROTECTION STATUS{% endblock %}
-{% block page_title %}Response Centre{% endblock %}
-{% block page_description %}Read-only view of protection configuration and recorded isolation state.{% endblock %}
+{% block title %}Protection Response · Self-Defending IoT{% endblock %}
+{% block eyebrow %}NETWORK DEFENCE{% endblock %}
+{% block page_title %}Protection Response{% endblock %}
+{% block page_description %}Review protection configuration and enforcement safeguards.{% endblock %}
 {% block content %}
-<div class="ops-layout" data-ops-page="response">
-<section class="ops-card ops-banner"><span class="ops-kicker">PROTECTION CONFIGURATION</span><h2 id="opResponseStatus">Retrieving gateway status...</h2><p id="opResponseDetail">Reading the dashboard protection summary.</p></section>
-<section class="ops-grid">
-<div class="ops-card ops-stat"><span>AUTOMATIC ISOLATION</span><strong id="opResponseAuto">—</strong><small>Environment configuration</small></div>
-<div class="ops-card ops-stat"><span>ACTIVE ISOLATIONS</span><strong id="opResponseIsolations">—</strong><small>Protection manager records</small></div>
-</section>
-<section class="ops-card"><span class="ops-kicker">SAFETY BOUNDARIES</span><h2>How network protection works</h2>
-<ul class="ops-list"><li>Protection is disabled unless explicitly enabled in the server environment.</li><li>Manual protection operations require an authenticated bearer token.</li><li>A device is recorded as isolated only after the firewall backend confirms success.</li><li>Dashboard viewing does not execute isolation, release or recovery operations.</li><li>Installed nftables software alone does not prove that live packet blocking is working.</li></ul>
-<p class="ops-note">This page intentionally contains no isolation or release controls.</p></section>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">DEFENSIVE CONTROL PLANE</div>
+    <h2>Network protection posture</h2>
+    <p class="nd-muted">This dashboard is read-only. It does not isolate or release devices.</p>
+    <span class="nd-status warn" id="responseBadge">CHECKING PROTECTION STATUS</span>
+  </section>
+  <section class="nd-span-8 nd-panel">
+    <div class="nd-kicker">PROTECTION STATUS</div>
+    <h3 id="responseStatus">Loading protection status…</h3>
+    <p class="nd-muted" id="responseDetail">Retrieving server-reported protection details.</p>
+  </section>
+  <section class="nd-span-4 nd-stat">
+    <small>Automatic isolation</small>
+    <strong id="responseAuto">—</strong>
+  </section>
+  <section class="nd-span-12 nd-panel">
+    <div class="nd-kicker">SAFETY BOUNDARIES</div>
+    <h3>Enforcement safeguards</h3>
+    <div class="nd-list">
+      <div class="nd-row"><strong>Automatic isolation</strong><span>Not controlled by this page</span></div>
+      <div class="nd-row"><strong>Manual protection APIs</strong><span>Not called by this page</span></div>
+      <div class="nd-row"><strong>Firewall status</strong><span>Requires independent gateway validation</span></div>
+    </div>
+  </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}

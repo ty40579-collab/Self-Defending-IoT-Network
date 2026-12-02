@@ -1,17 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Configuration{% endblock %}
-{% block eyebrow %}SYSTEM / CONFIGURATION OVERVIEW{% endblock %}
-{% block page_title %}System Configuration{% endblock %}
-{% block page_description %}Read-only architecture and protection configuration overview.{% endblock %}
+{% block title %}System Settings · Self-Defending IoT{% endblock %}
+{% block eyebrow %}CONFIGURATION OBSERVABILITY{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block page_description %}Review system protection posture and operational boundaries.{% endblock %}
 {% block content %}
-<div class="ops-layout" data-ops-page="settings">
-<section class="ops-card"><span class="ops-kicker">GATEWAY STATUS</span><h2 id="opSettingsProtection">Retrieving protection configuration...</h2>
-<div class="ops-grid"><div class="ops-stat"><span>AUTOMATIC ISOLATION</span><strong id="opSettingsAuto">—</strong></div><div class="ops-stat"><span>ACTIVE ISOLATIONS</span><strong id="opSettingsIsolations">—</strong></div></div></section>
-<section class="ops-card"><span class="ops-kicker">APPLICATION COMPONENTS</span><h2>System architecture</h2>
-<div class="ops-table-wrap"><table class="ops-table"><tbody>
-<tr><th>Web framework</th><td>Flask</td></tr><tr><th>Persistent storage</th><td>SQLite</td></tr><tr><th>Telemetry transport</th><td>MQTT / Paho</td></tr><tr><th>Device anomaly engine</th><td>Isolation Forest + median/MAD</td></tr><tr><th>Network enforcement</th><td>Opt-in nftables backend</td></tr><tr><th>CSV classification</th><td>Separate legacy Random Forest workflow</td></tr><tr><th>Dashboard rendering</th><td>Three.js, JavaScript and CSS</td></tr>
-</tbody></table></div>
-<p class="ops-note">This interface does not modify server environment variables, API credentials, firewall configuration or automatic-isolation settings.</p></section>
+
+<div class="nd-grid">
+  <section class="nd-span-12 nd-hero">
+    <div class="nd-kicker">SYSTEM CONFIGURATION</div>
+    <h2>Security configuration</h2>
+    <p class="nd-muted">This page displays configuration status. It does not modify system settings.</p>
+  </section>
+  <section class="nd-span-8 nd-panel">
+    <div class="nd-kicker">PROTECTION CONFIGURATION</div>
+    <h3 id="settingsProtection">Loading protection status…</h3>
+    <p class="nd-muted" id="settingsAuto">Checking automatic isolation configuration…</p>
+  </section>
+  <section class="nd-span-4 nd-panel">
+    <div class="nd-kicker">DETECTION ENGINE</div>
+    <h3>Isolation Forest + MAD</h3>
+    <p class="nd-muted">Anomaly detection with device baselines.</p>
+  </section>
+  <section class="nd-span-12 nd-panel">
+    <div class="nd-kicker">SECURITY BOUNDARIES</div>
+    <div class="nd-list">
+      <div class="nd-row"><strong>Firewall configuration</strong><span>Not modified by frontend</span></div>
+      <div class="nd-row"><strong>Database configuration</strong><span>Not modified by frontend</span></div>
+      <div class="nd-row"><strong>Enforcement controls</strong><span>Backend safeguards remain authoritative</span></div>
+    </div>
+  </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>{% endblock %}
