@@ -127,6 +127,58 @@ class PhaseThreeIntelligenceTests(unittest.TestCase):
         self.assertIn("humidity_percent", result["features"])
         self.assertEqual(result["sample_count"], 30)
 
+
+    def test_metadata_fields_excluded_from_training_and_assessment(self):
+        for i in range(30):
+            record_telemetry(
+                "phase3-sensor", "iot/phase3-sensor/telemetry",
+                {
+                    "temperature_c": 24 + (i % 5) * 0.1,
+                    "humidity_percent": 50 + (i % 7) * 0.2,
+                    "sequence": i + 1,
+                    "timestamp": f"2026-12-03T10:{i:02d}:00+00:00",
+                },
+                70,
+            )
+
+        baseline = train_device_baseline("phase3-sensor")
+
+        self.assertEqual(
+            set(baseline["features"]),
+            {"temperature_c", "humidity_percent"},
+        )
+        self.assertEqual(
+            baseline["model_version"],
+            "iot-isolation-forest-mad-v2",
+        )
+
+        # Identical sensor readings with different sequence values
+        # must produce identical assessments.
+        for sequence in (1, 999999):
+            record_telemetry(
+                "phase3-sensor", "iot/phase3-sensor/telemetry",
+                {
+                    "temperature_c": 24.2,
+                    "humidity_percent": 50.4,
+                    "sequence": sequence,
+                    "timestamp": "2026-12-03T11:00:00+00:00",
+                },
+                70,
+            )
+
+        detail = get_device_threats("phase3-sensor")
+        assessments = detail["assessments"]
+
+        self.assertEqual(len(assessments), 2)
+        self.assertEqual(
+            assessments[0]["anomaly_score"],
+            assessments[1]["anomaly_score"],
+        )
+        self.assertEqual(
+            assessments[0]["reasons"],
+            assessments[1]["reasons"],
+        )
+
     def test_missing_inference_feature_skips_assessment(self):
         self.add_samples()
         train_device_baseline("phase3-sensor")

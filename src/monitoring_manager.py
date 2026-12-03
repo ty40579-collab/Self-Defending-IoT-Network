@@ -7,6 +7,7 @@ import math
 from typing import Any
 
 from src.database import get_connection, utc_now
+from src.event_logger import log_event
 
 
 MAX_PAYLOAD_BYTES = 16 * 1024
@@ -50,7 +51,7 @@ def record_telemetry(
 
     with get_connection() as conn:
         device = conn.execute(
-            "SELECT device_uid FROM devices WHERE device_uid=?",
+            "SELECT device_uid,status FROM devices WHERE device_uid=?",
             (device_uid.strip(),),
         ).fetchone()
 
@@ -72,12 +73,33 @@ def record_telemetry(
             ),
         )
 
+        old_status = device["status"]
+        new_status = (
+            "active"
+            if old_status in {"registered", "inactive"}
+            else old_status
+        )
+
         conn.execute(
             """UPDATE devices
-               SET last_seen_at=?,updated_at=?
+               SET last_seen_at=?,updated_at=?,status=?
                WHERE device_uid=?""",
-            (now, now, device_uid.strip()),
+            (now, now, new_status, device_uid.strip()),
         )
+
+        if new_status != old_status:
+            log_event(
+                "device.status_changed",
+                f"Device status changed: {old_status} -> {new_status}",
+                source="monitoring_manager",
+                device_uid=device_uid.strip(),
+                details={
+                    "previous_status": old_status,
+                    "new_status": new_status,
+                    "reason": "valid_telemetry_received",
+                },
+                connection=conn,
+            )
 
         telemetry_id = int(cursor.lastrowid)
 

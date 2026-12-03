@@ -30,7 +30,10 @@ from src.protection_manager import (
 )
 from src.network_firewall import FirewallError
 
+from backend_integration.console_routes import console_bp
+
 app = Flask(__name__)
+app.register_blueprint(console_bp)
 logger = logging.getLogger(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 create_database()

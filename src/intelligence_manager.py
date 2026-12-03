@@ -11,7 +11,8 @@ from sklearn.ensemble import IsolationForest
 from src.database import get_connection, utc_now
 from src.event_logger import log_event
 
-MODEL_VERSION = "iot-isolation-forest-mad-v1"
+MODEL_VERSION = "iot-isolation-forest-mad-v2"
+NON_BEHAVIORAL_FEATURES = frozenset({"sequence", "timestamp"})
 MIN_BASELINE_SAMPLES = 20
 MAX_BASELINE_SAMPLES = 1000
 MAX_HISTORY = 500
@@ -89,6 +90,7 @@ def train_device_baseline(device_uid: str, limit: int = 200) -> dict:
     keys = sorted(
         name for name, count in feature_counts.items()
         if count >= required_count
+        and name not in NON_BEHAVIORAL_FEATURES
     )
     if not keys:
         raise ValueError(
@@ -155,7 +157,11 @@ def train_device_baseline(device_uid: str, limit: int = 200) -> dict:
 
 
 def assess_telemetry(device_uid: str, telemetry_id: int, features: dict) -> dict | None:
-    clean = _finite_features(features)
+    clean = {
+        name: value
+        for name, value in _finite_features(features).items()
+        if name not in NON_BEHAVIORAL_FEATURES
+    }
     if not clean:
         return None
 
